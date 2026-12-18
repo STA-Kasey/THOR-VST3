@@ -316,7 +316,7 @@ void ThorAudioProcessorEditor::paint (juce::Graphics& g)
     // 中央 GR 衰減表
     float grDb = processor.compGrDb.load();
     float grNorm = juce::jlimit (0.0f, 1.0f, grDb / 15.0f);
-    juce::Rectangle<float> grBox (551.0f * sx, 309.0f * sy, 16.0f * sx, 226.0f * sy);
+    juce::Rectangle<float> grBox (561.0f * sx, 329.0f * sy, 16.0f * sx, 190.0f * sy);
     g.setColour (juce::Colour (0xff071018));
     g.fillRoundedRectangle (grBox, 2.0f);
     if (grNorm > 0.005f)
