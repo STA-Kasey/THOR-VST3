@@ -15,9 +15,9 @@ ThorAudioProcessor::APVTS::ParameterLayout ThorAudioProcessor::createParameterLa
 {
     APVTS::ParameterLayout l;
     // All knobs default to exact 12 o'clock (50% normalized position)
-    l.add(pFloat("input", "Input", -24.0f, 24.0f, 0.0f, " dB"));
-    l.add(pFloat("output", "Output (Clean)", -24.0f, 24.0f, 0.0f, " dB"));
-    l.add(pBool("gateon", "Noise Gate On", true));
+    l.add(pFloat("input", "Input", -60.0f, 60.0f, 0.0f, " dB"));
+    l.add(pFloat("output", "Output (Clean)", -60.0f, 60.0f, 0.0f, " dB"));
+    l.add(pBool("gateon", "Noise Gate On", false));
     l.add (pFloat ("gatethresh", "Gate Threshold", -90.0f, 0.0f, -60.0f, " dB"));
     l.add (pFloat ("limceil",    "Limiter Ceiling", -6.0f, 0.0f, -0.1f, " dB"));
     l.add(pBool("tuneron", "Tuner On", false));
@@ -26,31 +26,31 @@ ThorAudioProcessor::APVTS::ParameterLayout ThorAudioProcessor::createParameterLa
     // 01 Compressor (Left Module: Threshold, Ratio, Attack, Release, Mix, Output)
     l.add(pBool("compon", "Compressor On", false));
     l.add(pFloat ("compthreshold","Comp Threshold", -60.0f, 0.0f, -30.0f, " dB"));
-     l.add (pFloat ("compratio","Comp Ratio", 1.0f, 12.0f, 6.5f, ":1"));
+     l.add (pFloat ("compratio","Comp Ratio", 1.0f, 100.0f, 4.0f, ":1"));
     l.add (pFloat ("compattack",    "Comp Attack", 0.01f, 100.0f, 10.0f, " ms"));
     l.add (pFloat ("comprelease",   "Comp Release", 1.0f, 500.0f, 150.0f, " ms"));
     l.add (pFloat ("compmix",       "Comp Mix", 0.0f, 100.0f, 100.0f, " %"));
-    l.add (pFloat ("compout",       "Comp Output", -40.0f, 40.0f, 0.0f, " dB"));
+    l.add (pFloat ("compout",       "Comp Output", -60.0f, 60.0f, 0.0f, " dB"));
 
     // 02 Boost Pedals (Right Module: Green Scream, Golden Drive, Iron Boost)
     l.add(pBool("boost1on", "Green Scream On", false));
-    l.add(pFloat("boost1drive", "Green Scream Drive", 0.0f, 10.0f, 5.0f));
-    l.add(pFloat("boost1tone", "Green Scream Tone", 0.0f, 10.0f, 5.0f));
+    l.add(pFloat("boost1drive", "Green Scream Drive", 0.0f, 15.0f, 5.0f));
+    l.add(pFloat("boost1tone", "Green Scream Tone", 0.0f, 15.0f, 7.5f));
     l.add(pFloat("boost1level", "Green Scream Level", 0.0f, 15.0f, 7.5f));
 
     l.add(pBool("boost2on", "Golden Drive On", false));
-    l.add(pFloat("boost2drive", "Golden Drive Drive", 0.0f, 10.0f, 5.0f));
-    l.add(pFloat("boost2tone", "Golden Drive Tone", 0.0f, 10.0f, 5.0f));
+    l.add(pFloat("boost2drive", "Golden Drive Drive", 0.0f, 15.0f, 5.0f));
+    l.add(pFloat("boost2tone", "Golden Drive Tone", 0.0f, 15.0f, 7.5f));
     l.add(pFloat("boost2level", "Golden Drive Level", 0.0f, 15.0f, 7.5f));
 
     l.add(pBool("boost3on", "Iron Boost On", false));
-    l.add(pFloat("boost3drive", "Iron Boost Drive", 0.0f, 10.0f, 5.0f));
-    l.add(pFloat("boost3tone", "Iron Boost Tone", 0.0f, 10.0f, 5.0f));
+    l.add(pFloat("boost3drive", "Iron Boost Drive", 0.0f, 15.0f, 5.0f));
+    l.add(pFloat("boost3tone", "Iron Boost Tone", 0.0f, 15.0f, 7.5f));
     l.add(pFloat("boost3level", "Iron Boost Level", 0.0f, 15.0f, 7.5f));
 
     // 03 Parametric Pre-EQ (7 Knobs: HPF, LPF, PEAK, FREQ, Q, MIX, LEVEL)
     l.add(pFloat("prehpf", "Pre-EQ HPF", 20.0f, 2000.0f, 100.0f, " Hz", 100.0f));
-    l.add(pFloat("prelpf", "Pre-EQ LPF", 2000.0f, 20000.0f, 6500.0f, " Hz", 6500.0f));
+    l.add(pFloat("prelpf", "Pre-EQ LPF", 2000.0f, 20000.0f, 4000.0f, " Hz", 4000.0f));
     l.add(pFloat("prebandgain", "Pre-EQ Peak", -40.0f, 40.0f, 0.0f, " dB"));
     l.add(pFloat("prefreq", "Pre-EQ Freq", 20.0f, 20000.0f, 1400.0f, " Hz", 1400.0f));
     l.add(pFloat("preq", "Pre-EQ Q", 0.1f, 100.0f, 1.5f, "", 1.5f));
@@ -264,11 +264,11 @@ void ThorAudioProcessor::updateFilters()
     //float b3BiteDb   = 5.0f + get("boost3tone") * 1.3f;
 
     // 7-Knob Parametric Pre-EQ (HPF, LPF, PEAK, FREQ, Q)
-    float preHpFreq   = juce::jlimit (20.0f, 2000.0f, get("prehpf"));
-    float preLpFreq   = juce::jlimit (2000.0f, 20000.0f, get("prelpf"));
-    float prePeakFreq = juce::jlimit (100.0f, 5000.0f, get("prefreq"));
+    float preHpFreq   = juce::jlimit (20.0f, 20000.0f, get("prehpf"));
+    float preLpFreq   = juce::jlimit (20.0f, 20000.0f, get("prelpf"));
+    float prePeakFreq = juce::jlimit (20.0f, 20000.0f, get("prefreq"));
     float prePeakGain = juce::Decibels::decibelsToGain (get("prebandgain"));
-    float prePeakQ    = juce::jlimit (0.3f, 10.0f, get("preq"));
+    float prePeakQ    = juce::jlimit (0.3f, 100.0f, get("preq"));
 
     float lowDb  = (get("low") - 5.0f) * 2.8f;
     float midDb  = (get("mid") - 5.0f) * 2.6f;
@@ -277,11 +277,11 @@ void ThorAudioProcessor::updateFilters()
     float resDb  = (get("resonance") - 5.0f) * 2.8f;
 
     // 5-Knob Parametric Post-EQ (HPF, LPF, PEAK, FREQ, Q)
-    float postHpFreq   = juce::jlimit (20.0f, 300.0f, get("posthpf"));
-    float postLpFreq   = juce::jlimit (3000.0f, 20000.0f, get("postlpf"));
-    float postPeakFreq = juce::jlimit (80.0f, 8000.0f, get("postfreq"));
+    float postHpFreq   = juce::jlimit (20.0f, 20000.0f, get("posthpf"));
+    float postLpFreq   = juce::jlimit (20.0f, 20000.0f, get("postlpf"));
+    float postPeakFreq = juce::jlimit (20.0f, 20000.0f, get("postfreq"));
     float postPeakGain = juce::Decibels::decibelsToGain (get("postpeak"));
-    float postPeakQ    = juce::jlimit (0.3f, 10.0f, get("postq"));
+    float postPeakQ    = juce::jlimit (0.3f, 100.0f, get("postq"));
 
     int cabIdx = (int) get("cabmodel");
     float resFreq = 95.0f, dipFreq = 1400.0f, cabLpFreq = 6400.0f;
