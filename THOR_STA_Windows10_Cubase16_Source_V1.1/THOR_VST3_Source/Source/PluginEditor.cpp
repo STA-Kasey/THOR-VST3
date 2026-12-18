@@ -300,13 +300,12 @@ void ThorAudioProcessorEditor::paint (juce::Graphics& g)
     const float sx = getWidth() / 1280.0f;
     const float sy = getHeight() / 853.0f;
 
-    // 左側 INPUT 空白凹槽（左 L 在左、右 R 在右，獨立雙條）
-    drawLedMeter (g, { 34.0f * sx, 386.0f * sy, 16.0f * sx, 232.0f * sy }, processor.inputLevelL.load());
-    drawLedMeter (g, { 54.0f * sx, 386.0f * sy, 16.0f * sx, 232.0f * sy }, processor.inputLevelR.load());
+    // 左右分離式單聲道寬電平表（中間留 4px 黑縫區隔 L 與 R）
+    drawLedMeter (g, { 34.0f * sx, 386.0f * sy, 14.0f * sx, 232.0f * sy }, processor.inputLevelL.load());
+    drawLedMeter (g, { 52.0f * sx, 386.0f * sy, 14.0f * sx, 232.0f * sy }, processor.inputLevelR.load());
 
-    // 右側 OUTPUT 空白凹槽（左 L 在左、右 R 在右，獨立雙條）
-    drawLedMeter (g, { 1210.0f * sx, 386.0f * sy, 16.0f * sx, 232.0f * sy }, processor.outputLevelL.load());
-    drawLedMeter (g, { 1230.0f * sx, 386.0f * sy, 16.0f * sx, 232.0f * sy }, processor.outputLevelR.load());
+    drawLedMeter (g, { 1214.0f * sx, 386.0f * sy, 14.0f * sx, 232.0f * sy }, processor.outputLevelL.load());
+    drawLedMeter (g, { 1232.0f * sx, 386.0f * sy, 14.0f * sx, 232.0f * sy }, processor.outputLevelR.load());
 
     // 中央 GR 衰減表
     float grDb = processor.compGrDb.load();
@@ -389,73 +388,73 @@ void ThorAudioProcessorEditor::resized()
     savePresetBtn.setBounds (S (1166, 210, 42, 32));
     loadPresetBtn.setBounds (S (1216, 210, 42, 32));
 
-    // 左右 INPUT / OUTPUT 與迷你 GATE / LIMITER（逐顆獨立座標）
-    input.setBounds      (S (19, 304, 66, 66));
+    // 左右 INPUT / OUTPUT 與迷你 GATE / LIMITER
+    input.setBounds      (S (24, 292, 66, 66));
     gateOn.setBounds     (S (72, 675, 16, 16));
-    gateThresh.setBounds (S (35, 738, 34, 34));
+    gateThresh.setBounds (S (35, 728, 34, 34));
 
-    output.setBounds   (S (1195, 304, 66, 66));
+    output.setBounds   (S (1190, 292, 66, 66));
     limOn.setBounds    (S (1246, 675, 16, 16));
-    limCeil.setBounds  (S (1211, 738, 34, 34));
+    limCeil.setBounds  (S (1211, 728, 34, 34));
 
-    // 01 COMPRESSOR（逐顆獨立座標）
+    // 01 COMPRESSOR
     compon.setBounds (S (292, 533, 86, 24));
-    ct.setBounds     (S (196, 346, 58, 58));
-    cr.setBounds     (S (306, 346, 58, 58));
-    ca.setBounds     (S (415, 346, 58, 58));
-    crel.setBounds   (S (196, 474, 58, 58));
-    cmix.setBounds   (S (306, 474, 58, 58));
-    co.setBounds     (S (415, 474, 58, 58));
+    ct.setBounds     (S (196, 336, 58, 58));
+    cr.setBounds     (S (306, 336, 58, 58));
+    ca.setBounds     (S (415, 336, 58, 58));
+    crel.setBounds   (S (196, 464, 58, 58));
+    cmix.setBounds   (S (306, 464, 58, 58));
+    co.setBounds     (S (415, 464, 58, 58));
 
-    // 02 PEDALS（三顆踏板共 9 顆旋鈕 + 6 顆燈珠，逐顆獨立對齊）
-    b1d.setBounds    (S (672, 365, 35, 35));
-    b1t.setBounds    (S (718, 365, 35, 35));
-    b1l.setBounds    (S (763, 365, 35, 35));
-    b1on.setBounds   (S (700, 525, 22, 22));
-    b1ring.setBounds (S (721, 469, 36, 36));
+    // 02 PEDALS（三顆踏板共 9 顆旋鈕 + 6 顆燈珠，向右校正 +46px 與向上 -18px）
+    b1d.setBounds    (S (718, 347, 35, 35));
+    b1t.setBounds    (S (764, 347, 35, 35));
+    b1l.setBounds    (S (809, 347, 35, 35));
+    b1on.setBounds   (S (746, 520, 22, 22));
+    b1ring.setBounds (S (767, 464, 36, 36));
 
-    b2d.setBounds    (S (831, 365, 35, 35));
-    b2t.setBounds    (S (876, 365, 35, 35));
-    b2l.setBounds    (S (922, 365, 35, 35));
-    b2on.setBounds   (S (858, 525, 22, 22));
-    b2ring.setBounds (S (879, 469, 36, 36));
+    b2d.setBounds    (S (877, 347, 35, 35));
+    b2t.setBounds    (S (922, 347, 35, 35));
+    b2l.setBounds    (S (968, 347, 35, 35));
+    b2on.setBounds   (S (904, 520, 22, 22));
+    b2ring.setBounds (S (925, 464, 36, 36));
 
-    b3d.setBounds    (S (989, 365, 35, 35));
-    b3t.setBounds    (S (1034, 365, 35, 35));
-    b3l.setBounds    (S (1080, 365, 35, 35));
-    b3on.setBounds   (S (1017, 525, 22, 22));
-    b3ring.setBounds (S (1037, 469, 36, 36));
+    b3d.setBounds    (S (1035, 347, 35, 35));
+    b3t.setBounds    (S (1080, 347, 35, 35));
+    b3l.setBounds    (S (1126, 347, 35, 35));
+    b3on.setBounds   (S (1063, 520, 22, 22));
+    b3ring.setBounds (S (1083, 464, 36, 36));
 
-    // 03 888 AMPLIFIER 7 顆主旋鈕（逐顆獨立圓心座標）
-    gain.setBounds      (S (398, 631, 55, 55));
-    low.setBounds       (S (471, 631, 55, 55));
-    mid.setBounds       (S (545, 631, 55, 55));
-    high.setBounds      (S (619, 631, 55, 55));
-    presence.setBounds  (S (693, 631, 55, 55));
-    resonance.setBounds (S (767, 631, 55, 55));
-    master.setBounds    (S (842, 631, 55, 55));
+    // 03 888 AMPLIFIER 7 顆主旋鈕（向右 +22px，向上 -10px）
+    gain.setBounds      (S (420, 621, 56, 56));
+    low.setBounds       (S (493, 621, 56, 56));
+    mid.setBounds       (S (567, 621, 56, 56));
+    high.setBounds      (S (641, 621, 56, 56));
+    presence.setBounds  (S (715, 621, 56, 56));
+    resonance.setBounds (S (789, 621, 56, 56));
+    master.setBounds    (S (864, 621, 56, 56));
 
-    // 03 PRE EQ 7 顆小旋鈕（逐顆獨立圓心座標）
-    preHpf.setBounds      (S (468, 741, 35, 35));
-    preLpf.setBounds      (S (531, 741, 35, 35));
-    preBandGain.setBounds (S (595, 741, 35, 35));
-    preFreq.setBounds     (S (658, 741, 35, 35));
-    preQ.setBounds        (S (723, 741, 35, 35));
-    preMix.setBounds      (S (787, 741, 35, 35));
-    preVol.setBounds      (S (850, 741, 35, 35));
+    // 03 PRE EQ 7 顆小旋鈕（向右 +12px，向上 -12px）
+    preHpf.setBounds      (S (480, 729, 36, 36));
+    preLpf.setBounds      (S (543, 729, 36, 36));
+    preBandGain.setBounds (S (607, 729, 36, 36));
+    preFreq.setBounds     (S (670, 729, 36, 36));
+    preQ.setBounds        (S (735, 729, 36, 36));
+    preMix.setBounds      (S (799, 729, 36, 36));
+    preVol.setBounds      (S (862, 729, 36, 36));
 
-    // 04 CABINET / IR + 5 顆 POST EQ 小旋鈕（逐顆獨立圓心座標）
-    cabon.setBounds        (S (1026, 595, 44, 44));
+    // 04 CABINET / IR + 5 顆 POST EQ 小旋鈕
+    cabon.setBounds        (S (1034, 592, 44, 44));
     cabNameLabel.setBounds (S (956, 676, 134, 22));
     prevCabBtn.setBounds   (S (1092, 674, 22, 26));
     nextCabBtn.setBounds   (S (1116, 674, 22, 26));
     loadIrBtn.setBounds    (S (1140, 674, 26, 26));
 
-    postHpf.setBounds      (S (948, 741, 35, 35));
-    postLpf.setBounds      (S (1001, 741, 35, 35));
-    postPeak.setBounds     (S (1055, 741, 35, 35));
-    postFreq.setBounds     (S (1108, 741, 35, 35));
-    postQ.setBounds        (S (1161, 741, 35, 35));
+    postHpf.setBounds      (S (956, 729, 36, 36));
+    postLpf.setBounds      (S (1009, 729, 36, 36));
+    postPeak.setBounds     (S (1063, 729, 36, 36));
+    postFreq.setBounds     (S (1116, 729, 36, 36));
+    postQ.setBounds        (S (1169, 729, 36, 36));
 
     // 底部 BYPASS 自發光按鈕
     bypass.setBounds (S (1146, 804, 108, 30));
