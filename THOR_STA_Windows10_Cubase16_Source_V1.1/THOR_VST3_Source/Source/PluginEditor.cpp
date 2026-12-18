@@ -39,12 +39,12 @@ ThorAudioProcessorEditor::ThorAudioProcessorEditor (ThorAudioProcessor& p)
     addAndMakeVisible (tunerMuteBtn);
 
     tunerNoteLabel.setJustificationType (juce::Justification::centred);
-    tunerNoteLabel.setFont (juce::Font (14.5f, juce::Font::bold));
+    tunerNoteLabel.setFont (juce::Font (14.0f, juce::Font::bold));
     tunerNoteLabel.setColour (juce::Label::textColourId, juce::Colour (0xff43d7ff));
     addAndMakeVisible (tunerNoteLabel);
 
     tunerCentsLabel.setJustificationType (juce::Justification::centred);
-    tunerCentsLabel.setFont (juce::Font (10.0f, juce::Font::bold));
+    tunerCentsLabel.setFont (juce::Font (9.5f, juce::Font::bold));
     tunerCentsLabel.setColour (juce::Label::textColourId, juce::Colours::white);
     addAndMakeVisible (tunerCentsLabel);
 
@@ -80,11 +80,13 @@ ThorAudioProcessorEditor::ThorAudioProcessorEditor (ThorAudioProcessor& p)
         int cur = presetBox.getSelectedId();
         presetBox.setSelectedId ((cur >= 6) ? 1 : cur + 1, juce::sendNotification);
     };
+
     savePresetBtn.onClick = [this]
     {
-        fileChooser = std::make_unique<juce::FileChooser> ("Save THOR Preset (.xml)", juce::File{}, "*.xml");
+        using FC = juce::FileChooser;
+        fileChooser = std::make_unique<FC> ("Save THOR Preset (.xml)", juce::File{}, "*.xml");
         fileChooser->launchAsync (juce::FileBrowserComponent::saveMode | juce::FileBrowserComponent::canSelectFiles,
-            [this] (const juce::FileChooser& fc)
+            [this] (const FC& fc)
             {
                 auto file = fc.getResult();
                 if (file != juce::File{})
@@ -96,9 +98,10 @@ ThorAudioProcessorEditor::ThorAudioProcessorEditor (ThorAudioProcessor& p)
     };
     loadPresetBtn.onClick = [this]
     {
-        fileChooser = std::make_unique<juce::FileChooser> ("Load THOR Preset (.xml)", juce::File{}, "*.xml");
+        using FC = juce::FileChooser;
+        fileChooser = std::make_unique<FC> ("Load THOR Preset (.xml)", juce::File{}, "*.xml");
         fileChooser->launchAsync (juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectFiles,
-            [this] (const juce::FileChooser& fc)
+            [this] (const FC& fc)
             {
                 auto file = fc.getResult();
                 if (file.existsAsFile())
@@ -109,6 +112,7 @@ ThorAudioProcessorEditor::ThorAudioProcessorEditor (ThorAudioProcessor& p)
                 }
             });
     };
+
     setupKnob (input, " dB", 0.0, -24.0, 24.0);         attachSlider (input, "input");
     setupKnob (output, " dB", 0.0, -24.0, 24.0);        attachSlider (output, "output");
     setupKnob (gateThresh, " dB", -55.0, -90.0, -20.0); attachSlider (gateThresh, "gatethresh");
@@ -153,6 +157,9 @@ ThorAudioProcessorEditor::ThorAudioProcessorEditor (ThorAudioProcessor& p)
     setupKnob (postFreq, " Hz", 800.0, 80.0, 8000.0);   attachSlider (postFreq, "postfreq");
     setupKnob (postQ, "", 1.5, 0.3, 10.0);              attachSlider (postQ, "postq");
 
+    compon.setName ("COMP_BTN");
+    bypass.setName ("BYPASS_BTN");
+
     for (auto* t : { &gateOn, &limOn, &b1on, &b2on, &b3on, &b1ring, &b2ring, &b3ring, &compon, &cabon, &bypass })
         addAndMakeVisible (t);
     attachButton (gateOn, "gateon");
@@ -193,9 +200,10 @@ ThorAudioProcessorEditor::ThorAudioProcessorEditor (ThorAudioProcessor& p)
     };
     loadIrBtn.onClick = [this]
     {
-        fileChooser = std::make_unique<juce::FileChooser> ("Select Impulse Response (.wav)", juce::File{}, "*.wav");
+        using FC = juce::FileChooser;
+        fileChooser = std::make_unique<FC> ("Select Impulse Response (.wav)", juce::File{}, "*.wav");
         fileChooser->launchAsync (juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectFiles,
-            [this] (const juce::FileChooser& fc)
+            [this] (const FC& fc)
             {
                 auto file = fc.getResult();
                 if (file.existsAsFile()) processor.loadCustomIR (file);
@@ -292,7 +300,7 @@ void ThorAudioProcessorEditor::paint (juce::Graphics& g)
     const float sx = getWidth() / 1280.0f;
     const float sy = getHeight() / 853.0f;
 
-    // Stereo LED Meters: Left channel on left, Right channel on right inside blank slots
+    // 1. Stereo LED Meters: Left channel on the left, Right channel on the right inside blank slots
     drawLedMeter (g, { 30.0f * sx, 392.0f * sy, 15.0f * sx, 230.0f * sy }, processor.inputLevelL.load());
     drawLedMeter (g, { 49.0f * sx, 392.0f * sy, 15.0f * sx, 230.0f * sy }, processor.inputLevelR.load());
 
@@ -311,7 +319,7 @@ void ThorAudioProcessorEditor::paint (juce::Graphics& g)
         g.fillRoundedRectangle (grBox.getX(), grBox.getY(), grBox.getWidth(), grBox.getHeight() * grNorm, 2.0f);
     }
 
-    // Top Tuner Cents Deviation Bar (Converged inside red rectangle bottom half)
+    // 4. Tuner Cents Deviation Bar (Converged inside red screen rectangle)
     if (tunerToggleBtn.getToggleState())
     {
         juce::Rectangle<float> bar (1024.0f * sx, 136.0f * sy, 142.0f * sx, 8.0f * sy);
@@ -368,58 +376,57 @@ void ThorAudioProcessorEditor::resized()
     if (resizerCorner != nullptr)
         resizerCorner->setBounds (getWidth() - 28, getHeight() - 28, 28, 28);
 
-    // Top-Right Tuner Screen (Converged inside red rectangle X:1020..1170, Y:108..150)
+    // 4. Tuner converged inside red rectangle + Save/Load icons shifted further right
     tunerToggleBtn.setBounds  (S (1022, 110, 42, 22));
     tunerMuteBtn.setBounds    (S (1067, 110, 48, 22));
     tunerNoteLabel.setBounds  (S (1118, 110, 50, 22));
     tunerCentsLabel.setBounds (S (1024, 143, 142, 12));
 
-    // Top-Right Preset Bar + Enlarged evenly-spaced Save (Floppy) & Load (Folder) icons on the right
-    presetBox.setBounds     (S (892, 214, 198, 28));
-    prevPresetBtn.setBounds (S (1094, 214, 24, 28));
-    nextPresetBtn.setBounds (S (1120, 214, 24, 28));
-    savePresetBtn.setBounds (S (1154, 212, 42, 32));
-    loadPresetBtn.setBounds (S (1204, 212, 42, 32));
+    presetBox.setBounds     (S (892, 214, 194, 28));
+    prevPresetBtn.setBounds (S (1090, 214, 24, 28));
+    nextPresetBtn.setBounds (S (1116, 214, 24, 28));
+    savePresetBtn.setBounds (S (1162, 212, 42, 32));
+    loadPresetBtn.setBounds (S (1212, 212, 42, 32));
 
-    // Left INPUT & NOISE GATE (1:1 Measured Centers)
-    input.setBounds      (S (13, 278, 68, 68));
+    // 2 & 7. Left INPUT & Compact NOISE GATE aligned inside pre-drawn slots
+    input.setBounds      (S (13, 312, 68, 68));
     gateOn.setBounds     (S (72, 682, 18, 18));
-    gateThresh.setBounds (S (25, 729, 44, 44));
+    gateThresh.setBounds (S (30, 734, 34, 34));
 
-    // Right OUTPUT & LIMITER (1:1 Measured Centers)
-    output.setBounds   (S (1200, 278, 68, 68));
+    // 2 & 7. Right OUTPUT & Compact LIMITER aligned inside pre-drawn slots
+    output.setBounds   (S (1200, 312, 68, 68));
     limOn.setBounds    (S (1252, 682, 18, 18));
-    limCeil.setBounds  (S (1212, 729, 44, 44));
+    limCeil.setBounds  (S (1217, 734, 34, 34));
 
-    // 01 COMPRESSOR (Button in bottom center slot + 6 knobs aligned 1:1 to exact centers)
-    compon.setBounds (S (300, 536, 70, 22));
-    ct.setBounds     (S (196, 333, 60, 60));
-    cr.setBounds     (S (305, 333, 60, 60));
-    ca.setBounds     (S (414, 333, 60, 60));
-    crel.setBounds   (S (196, 460, 60, 60));
-    cmix.setBounds   (S (305, 460, 60, 60));
-    co.setBounds     (S (414, 460, 60, 60));
+    // 6 & 7. 01 COMPRESSOR (Enlarged COMP button centered in slot + 6 aligned knobs)
+    compon.setBounds (S (292, 533, 86, 26));
+    ct.setBounds     (S (196, 361, 60, 60));
+    cr.setBounds     (S (305, 361, 60, 60));
+    ca.setBounds     (S (414, 361, 60, 60));
+    crel.setBounds   (S (196, 488, 60, 60));
+    cmix.setBounds   (S (305, 488, 60, 60));
+    co.setBounds     (S (414, 488, 60, 60));
 
-    // 02 PEDALS (9 knobs aligned at Y:345 + Enlarged hole LED at Y:526 + Large metal ring LED at Y:468)
-    b1d.setBounds    (S (629, 345, 36, 36));
-    b1t.setBounds    (S (675, 345, 36, 36));
-    b1l.setBounds    (S (720, 345, 36, 36));
+    // 7. 02 PEDALS (9 knobs aligned + Enlarged hole LED + Large metal ring LED)
+    b1d.setBounds    (S (629, 377, 36, 36));
+    b1t.setBounds    (S (675, 377, 36, 36));
+    b1l.setBounds    (S (720, 377, 36, 36));
     b1on.setBounds   (S (657, 526, 24, 24));
     b1ring.setBounds (S (678, 468, 36, 36));
 
-    b2d.setBounds    (S (788, 345, 36, 36));
-    b2t.setBounds    (S (833, 345, 36, 36));
-    b2l.setBounds    (S (879, 345, 36, 36));
+    b2d.setBounds    (S (788, 377, 36, 36));
+    b2t.setBounds    (S (833, 377, 36, 36));
+    b2l.setBounds    (S (879, 377, 36, 36));
     b2on.setBounds   (S (815, 526, 24, 24));
     b2ring.setBounds (S (836, 468, 36, 36));
 
-    b3d.setBounds    (S (946, 345, 36, 36));
-    b3t.setBounds    (S (991, 345, 36, 36));
-    b3l.setBounds    (S (1037, 345, 36, 36));
+    b3d.setBounds    (S (946, 377, 36, 36));
+    b3t.setBounds    (S (991, 377, 36, 36));
+    b3l.setBounds    (S (1037, 377, 36, 36));
     b3on.setBounds   (S (974, 526, 24, 24));
     b3ring.setBounds (S (994, 468, 36, 36));
 
-    // 03 888 AMPLIFIER 7 Main Knobs (1:1 Measured Centers)
+    // 7. 03 888 AMPLIFIER 7 Main Knobs + 7 PRE EQ Knobs (1:1 Aligned)
     gain.setBounds      (S (372, 623, 56, 56));
     low.setBounds       (S (445, 623, 56, 56));
     mid.setBounds       (S (520, 623, 56, 56));
@@ -428,7 +435,6 @@ void ThorAudioProcessorEditor::resized()
     resonance.setBounds (S (742, 623, 56, 56));
     master.setBounds    (S (817, 623, 56, 56));
 
-    // 03 PRE EQ 7 Knobs (1:1 Measured Centers)
     preHpf.setBounds      (S (451, 733, 36, 36));
     preLpf.setBounds      (S (514, 733, 36, 36));
     preBandGain.setBounds (S (578, 733, 36, 36));
@@ -437,8 +443,8 @@ void ThorAudioProcessorEditor::resized()
     preMix.setBounds      (S (770, 733, 36, 36));
     preVol.setBounds      (S (833, 733, 36, 36));
 
-    // 04 CABINET / IR + 5 Post-EQ Knobs (1:1 Measured Centers)
-    cabon.setBounds        (S (946, 586, 28, 28));
+    // 5 & 7. 04 CABINET / IR (Enlarged centered Cab LED + 5 Post-EQ Knobs)
+    cabon.setBounds        (S (1036, 594, 36, 36));
     cabNameLabel.setBounds (S (956, 682, 134, 22));
     prevCabBtn.setBounds   (S (1092, 680, 22, 26));
     nextCabBtn.setBounds   (S (1116, 680, 22, 26));
@@ -450,8 +456,6 @@ void ThorAudioProcessorEditor::resized()
     postFreq.setBounds     (S (1097, 733, 36, 36));
     postQ.setBounds        (S (1150, 733, 36, 36));
 
-    // Bottom Global BYPASS
-    bypass.setBounds (S (1098, 816, 26, 26));
+    // 3. Bottom Global BYPASS (Self-illuminated button matching Compressor style, no extra LED)
+    bypass.setBounds (S (1098, 814, 114, 30));
 }
-
-
