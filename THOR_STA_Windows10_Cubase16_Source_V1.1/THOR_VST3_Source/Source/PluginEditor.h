@@ -13,7 +13,7 @@ public:
         auto centre = bounds.getCentre();
         auto angle = rotaryStartAngle + sliderPos * (rotaryEndAngle - rotaryStartAngle);
 
-        auto knobR = radius * 0.84f;
+        auto knobR = radius * 0.83f;
         juce::ColourGradient bodyGrad (juce::Colour (0xff2b3846), centre.x - knobR * 0.5f, centre.y - knobR * 0.5f,
                                        juce::Colour (0xff0b1118), centre.x + knobR * 0.6f, centre.y + knobR * 0.6f, true);
         g.setGradientFill (bodyGrad);
@@ -29,18 +29,18 @@ public:
         juce::Path bgArc;
         bgArc.addCentredArc (centre.x, centre.y, arcR, arcR, 0.0f, rotaryStartAngle, rotaryEndAngle, true);
         g.setColour (juce::Colour (0xff1a2c3d));
-        g.strokePath (bgArc, juce::PathStrokeType (2.0f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
+        g.strokePath (bgArc, juce::PathStrokeType (1.8f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
 
         juce::Path activeArc;
         activeArc.addCentredArc (centre.x, centre.y, arcR, arcR, 0.0f, rotaryStartAngle, angle, true);
         g.setColour (juce::Colour (0xff43d7ff));
-        g.strokePath (activeArc, juce::PathStrokeType (2.3f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
+        g.strokePath (activeArc, juce::PathStrokeType (2.2f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
 
         juce::Path pointer;
-        pointer.startNewSubPath (centre.getPointOnCircumference (knobR * 0.22f, angle));
+        pointer.startNewSubPath (centre.getPointOnCircumference (knobR * 0.20f, angle));
         pointer.lineTo (centre.getPointOnCircumference (knobR * 0.88f, angle));
         g.setColour (juce::Colours::white);
-        g.strokePath (pointer, juce::PathStrokeType (2.2f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
+        g.strokePath (pointer, juce::PathStrokeType (2.1f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
     }
 
     void drawToggleButton (juce::Graphics& g, juce::ToggleButton& b, bool, bool) override
@@ -48,14 +48,14 @@ public:
         auto bounds = b.getLocalBounds().toFloat();
         bool on = b.getToggleState();
 
-        // Single circular LED indicator on left side of ON label
-        float ledSize = juce::jmin (12.0f, bounds.getHeight() * 0.55f);
-        float cx = (bounds.getWidth() > 50.0f) ? (bounds.getX() + bounds.getWidth() * 0.30f) : bounds.getCentreX();
+        // Centered circular LED sized cleanly to fit inside target LED hole
+        float ledSize = juce::jmin (bounds.getWidth(), bounds.getHeight()) * 0.62f;
+        float cx = bounds.getCentreX();
         float cy = bounds.getCentreY();
 
         if (on)
         {
-            g.setColour (juce::Colour (0xff43d7ff).withAlpha (0.42f));
+            g.setColour (juce::Colour (0xff43d7ff).withAlpha (0.48f));
             g.fillEllipse (cx - ledSize * 1.15f, cy - ledSize * 1.15f, ledSize * 2.3f, ledSize * 2.3f);
             g.setColour (juce::Colour (0xff7ef0ff));
             g.fillEllipse (cx - ledSize * 0.5f, cy - ledSize * 0.5f, ledSize, ledSize);
@@ -64,10 +64,10 @@ public:
         }
         else
         {
-            g.setColour (juce::Colour (0xff0a131c));
+            g.setColour (juce::Colour (0xff070e15));
             g.fillEllipse (cx - ledSize * 0.5f, cy - ledSize * 0.5f, ledSize, ledSize);
             g.setColour (juce::Colour (0xff2b3e50));
-            g.drawEllipse (cx - ledSize * 0.5f, cy - ledSize * 0.5f, ledSize, ledSize, 1.2f);
+            g.drawEllipse (cx - ledSize * 0.5f, cy - ledSize * 0.5f, ledSize, ledSize, 1.1f);
         }
     }
 };
