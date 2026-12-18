@@ -15,7 +15,6 @@ ThorAudioProcessorEditor::ThorAudioProcessorEditor (ThorAudioProcessor& p)
     addAndMakeVisible (*resizerCorner);
     setSize (1280, 853);
 
-    // Top Tuner Controls
     tunerToggleBtn.setClickingTogglesState (true);
     tunerToggleBtn.setColour (juce::TextButton::buttonColourId, juce::Colour (0xff071018));
     tunerToggleBtn.setColour (juce::TextButton::buttonOnColourId, juce::Colour (0xff144a66));
@@ -48,7 +47,6 @@ ThorAudioProcessorEditor::ThorAudioProcessorEditor (ThorAudioProcessor& p)
     tunerCentsLabel.setColour (juce::Label::textColourId, juce::Colours::white);
     addAndMakeVisible (tunerCentsLabel);
 
-    // Top Preset Bar
     presetBox.addItemList (processor.getFactoryPresetNames(), 1);
     presetBox.setSelectedId (1, juce::dontSendNotification);
     presetBox.setColour (juce::ComboBox::backgroundColourId, juce::Colour (0xff071018));
@@ -107,13 +105,11 @@ ThorAudioProcessorEditor::ThorAudioProcessorEditor (ThorAudioProcessor& p)
             });
     };
 
-    // Left & Right Input / Output / Gate / Limiter
     setupKnob (input, " dB", 0.0);         attachSlider (input, "input");
     setupKnob (output, " dB", 0.0);        attachSlider (output, "output");
     setupKnob (gateThresh, " dB", -55.0);  attachSlider (gateThresh, "gatethresh");
     setupKnob (limCeil, " dB", -3.0);      attachSlider (limCeil, "limceil");
 
-    // 01 Compressor (Left Module)
     setupKnob (ct, " dB", -30.0);  attachSlider (ct, "compthreshold");
     setupKnob (cr, ":1", 6.5);     attachSlider (cr, "compratio");
     setupKnob (ca, " ms", 50.5);   attachSlider (ca, "compattack");
@@ -121,7 +117,6 @@ ThorAudioProcessorEditor::ThorAudioProcessorEditor (ThorAudioProcessor& p)
     setupKnob (cmix, " %", 50.0);  attachSlider (cmix, "compmix");
     setupKnob (co, " dB", 0.0);    attachSlider (co, "compout");
 
-    // 02 Boost Pedals (Right Module)
     setupKnob (b1d, "", 5.0); attachSlider (b1d, "boost1drive");
     setupKnob (b1t, "", 5.0); attachSlider (b1t, "boost1tone");
     setupKnob (b1l, "", 5.0); attachSlider (b1l, "boost1level");
@@ -132,7 +127,6 @@ ThorAudioProcessorEditor::ThorAudioProcessorEditor (ThorAudioProcessor& p)
     setupKnob (b3t, "", 5.0); attachSlider (b3t, "boost3tone");
     setupKnob (b3l, "", 5.0); attachSlider (b3l, "boost3level");
 
-    // 03 888 Amplifier 7 Main Knobs
     setupKnob (gain, "", 5.0);      attachSlider (gain, "gain");
     setupKnob (low, "", 5.0);       attachSlider (low, "low");
     setupKnob (mid, "", 5.0);       attachSlider (mid, "mid");
@@ -141,7 +135,6 @@ ThorAudioProcessorEditor::ThorAudioProcessorEditor (ThorAudioProcessor& p)
     setupKnob (resonance, "", 5.0); attachSlider (resonance, "resonance");
     setupKnob (master, "", 5.0);    attachSlider (master, "master");
 
-    // 03 Pre-EQ 7 Knobs
     setupKnob (preHpf, " Hz", 200.0);     attachSlider (preHpf, "prehpf");
     setupKnob (preLpf, " Hz", 6500.0);    attachSlider (preLpf, "prelpf");
     setupKnob (preBandGain, " dB", 0.0);  attachSlider (preBandGain, "prebandgain");
@@ -150,14 +143,12 @@ ThorAudioProcessorEditor::ThorAudioProcessorEditor (ThorAudioProcessor& p)
     setupKnob (preMix, " %", 100.0);      attachSlider (preMix, "premix");
     setupKnob (preVol, " dB", 0.0);       attachSlider (preVol, "prevol");
 
-    // 04 Cabinet / IR + 5 Post-EQ Knobs
     setupKnob (postHpf, " Hz", 75.0);     attachSlider (postHpf, "posthpf");
     setupKnob (postLpf, " Hz", 9500.0);   attachSlider (postLpf, "postlpf");
     setupKnob (postPeak, " dB", 0.0);     attachSlider (postPeak, "postpeak");
     setupKnob (postFreq, " Hz", 800.0);   attachSlider (postFreq, "postfreq");
     setupKnob (postQ, "", 1.5);           attachSlider (postQ, "postq");
 
-    // Toggles
     for (auto* t : { &gateOn, &limOn, &b1on, &b2on, &b3on, &compon, &cabon, &bypass })
         addAndMakeVisible (t);
     attachButton (gateOn, "gateon");
@@ -169,9 +160,8 @@ ThorAudioProcessorEditor::ThorAudioProcessorEditor (ThorAudioProcessor& p)
     attachButton (cabon, "cab");
     attachButton (bypass, "bypass");
 
-    // Cabinet IR Large Arrow Buttons & Loader
-    prevCabBtn.setButtonText (juce::CharPointer_UTF8 ("\xe2\x97\x80")); // ◀
-    nextCabBtn.setButtonText (juce::CharPointer_UTF8 ("\xe2\x96\xb6")); // ▶
+    prevCabBtn.setButtonText (juce::CharPointer_UTF8 ("\xe2\x97\x80"));
+    nextCabBtn.setButtonText (juce::CharPointer_UTF8 ("\xe2\x96\xb6"));
     for (auto* btn : { &prevCabBtn, &nextCabBtn, &loadIrBtn })
     {
         btn->setColour (juce::TextButton::buttonColourId, juce::Colour (0xff0b1824));
@@ -295,11 +285,14 @@ void ThorAudioProcessorEditor::paint (juce::Graphics& g)
     const float sx = getWidth() / 1280.0f;
     const float sy = getHeight() / 853.0f;
 
-    // Input & Output LED Meters
-    drawLedMeter (g, { 42.0f * sx, 385.0f * sy, 14.0f * sx, 215.0f * sy }, processor.inputLevelL.load());
-    drawLedMeter (g, { 1222.0f * sx, 385.0f * sy, 14.0f * sx, 215.0f * sy }, processor.outputLevelL.load());
+    // Input & Output Stereo LED Meters (L + R channels)
+    drawLedMeter (g, { 41.0f * sx, 385.0f * sy, 7.0f * sx, 215.0f * sy }, processor.inputLevelL.load());
+    drawLedMeter (g, { 50.0f * sx, 385.0f * sy, 7.0f * sx, 215.0f * sy }, processor.inputLevelR.load());
 
-    // Center GR (Gain Reduction) Meter Bar (Aligned inside GR slot at X: 562..578)
+    drawLedMeter (g, { 1221.0f * sx, 385.0f * sy, 7.0f * sx, 215.0f * sy }, processor.outputLevelL.load());
+    drawLedMeter (g, { 1230.0f * sx, 385.0f * sy, 7.0f * sx, 215.0f * sy }, processor.outputLevelR.load());
+
+    // Center GR (Gain Reduction) Meter Bar
     float grDb = processor.compGrDb.load();
     float grNorm = juce::jlimit (0.0f, 1.0f, grDb / 15.0f);
     juce::Rectangle<float> grBox (562.0f * sx, 290.0f * sy, 16.0f * sx, 210.0f * sy);
@@ -354,6 +347,7 @@ void ThorAudioProcessorEditor::paintOverChildren (juce::Graphics& g)
         }
     }
 }
+
 void ThorAudioProcessorEditor::resized()
 {
     const float sx = getWidth() / 1280.0f;
@@ -379,17 +373,17 @@ void ThorAudioProcessorEditor::resized()
     savePresetBtn.setBounds (S (1148, 214, 28, 28));
     loadPresetBtn.setBounds (S (1178, 214, 28, 28));
 
-    // Left INPUT & NOISE GATE (Compact 42px knob + small non-overlapping LED switch)
+    // Left INPUT & NOISE GATE (LED centered at X:77, Y:669)
     input.setBounds      (S (18, 262, 72, 72));
     gateOn.setBounds     (S (68, 660, 18, 18));
     gateThresh.setBounds (S (33, 701, 42, 42));
 
-    // Right OUTPUT & LIMITER (Compact 42px knob + small non-overlapping LED switch)
+    // Right OUTPUT & LIMITER (LED centered at X:1255, Y:669)
     output.setBounds   (S (1190, 262, 72, 72));
     limOn.setBounds    (S (1246, 660, 18, 18));
     limCeil.setBounds  (S (1205, 701, 42, 42));
 
-    // 01 COMPRESSOR (Exact 1:1 concentric alignment with 6 knobs; small toggle won't block clicks)
+    // 01 COMPRESSOR
     compon.setBounds (S (204, 228, 24, 24));
     ct.setBounds     (S (185, 264, 60, 60));
     cr.setBounds     (S (305, 264, 60, 60));
@@ -398,7 +392,7 @@ void ThorAudioProcessorEditor::resized()
     cmix.setBounds   (S (305, 392, 60, 60));
     co.setBounds     (S (425, 392, 60, 60));
 
-    // 02 PEDALS (Exact 1:1 knob centers + Single circular LED placed inside the hole left of ON)
+    // 02 PEDALS
     b1d.setBounds  (S (666, 294, 36, 36));
     b1t.setBounds  (S (708, 294, 36, 36));
     b1l.setBounds  (S (750, 294, 36, 36));
@@ -414,7 +408,7 @@ void ThorAudioProcessorEditor::resized()
     b3l.setBounds  (S (1086, 294, 36, 36));
     b3on.setBounds (S (1022, 483, 22, 22));
 
-    // 03 888 AMPLIFIER 7 Main Knobs (Shifted down +16px to match exact metal knob centers)
+    // 03 888 AMPLIFIER 7 Main Knobs
     gain.setBounds      (S (346, 610, 62, 62));
     low.setBounds       (S (426, 610, 62, 62));
     mid.setBounds       (S (506, 610, 62, 62));
@@ -423,7 +417,7 @@ void ThorAudioProcessorEditor::resized()
     resonance.setBounds (S (746, 610, 62, 62));
     master.setBounds    (S (826, 610, 62, 62));
 
-    // 03 PRE EQ 7 Knobs (HPF, LPF, PEAK, FREQ, Q, MIX, LEVEL)
+    // 03 PRE EQ 7 Knobs
     preHpf.setBounds      (S (426, 697, 38, 38));
     preLpf.setBounds      (S (496, 697, 38, 38));
     preBandGain.setBounds (S (566, 697, 38, 38));
@@ -432,7 +426,7 @@ void ThorAudioProcessorEditor::resized()
     preMix.setBounds      (S (776, 697, 38, 38));
     preVol.setBounds      (S (846, 697, 38, 38));
 
-    // 04 CABINET / IR (Larger LED indicator + Clear ◀ ▶ arrow buttons + 5 Post-EQ Knobs)
+    // 04 CABINET / IR + 5 Post-EQ Knobs
     cabon.setBounds        (S (946, 566, 28, 28));
     cabNameLabel.setBounds (S (964, 650, 126, 22));
     prevCabBtn.setBounds   (S (1092, 648, 22, 26));
