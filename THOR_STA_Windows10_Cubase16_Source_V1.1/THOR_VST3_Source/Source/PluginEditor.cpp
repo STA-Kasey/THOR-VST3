@@ -301,16 +301,16 @@ void ThorAudioProcessorEditor::paint (juce::Graphics& g)
     const float sy = getHeight() / 853.0f;
 
     // 1. Stereo LED Meters: Left channel on the left, Right channel on the right inside blank slots
-    drawLedMeter (g, { 30.0f * sx, 392.0f * sy, 15.0f * sx, 230.0f * sy }, processor.inputLevelL.load());
-    drawLedMeter (g, { 49.0f * sx, 392.0f * sy, 15.0f * sx, 230.0f * sy }, processor.inputLevelR.load());
+    drawLedMeter (g, { 28.0f * sx, 378.0f * sy, 16.0f * sx, 230.0f * sy }, processor.inputLevelL.load());
+    drawLedMeter (g, { 48.0f * sx, 378.0f * sy, 16.0f * sx, 230.0f * sy }, processor.inputLevelR.load());
 
-    drawLedMeter (g, { 1216.0f * sx, 392.0f * sy, 15.0f * sx, 230.0f * sy }, processor.outputLevelL.load());
-    drawLedMeter (g, { 1235.0f * sx, 392.0f * sy, 15.0f * sx, 230.0f * sy }, processor.outputLevelR.load());
+    drawLedMeter (g, { 1216.0f * sx, 378.0f * sy, 16.0f * sx, 230.0f * sy }, processor.outputLevelL.load());
+    drawLedMeter (g, { 1236.0f * sx, 378.0f * sy, 16.0f * sx, 230.0f * sy }, processor.outputLevelR.load());
 
     // Center GR (Gain Reduction) Meter Bar
     float grDb = processor.compGrDb.load();
     float grNorm = juce::jlimit (0.0f, 1.0f, grDb / 15.0f);
-    juce::Rectangle<float> grBox (552.0f * sx, 302.0f * sy, 18.0f * sx, 226.0f * sy);
+    juce::Rectangle<float> grBox (552.0f * sx, 294.0f * sy, 18.0f * sx, 224.0f * sy);
     g.setColour (juce::Colour (0xff071018));
     g.fillRoundedRectangle (grBox, 2.0f);
     if (grNorm > 0.005f)
@@ -319,10 +319,10 @@ void ThorAudioProcessorEditor::paint (juce::Graphics& g)
         g.fillRoundedRectangle (grBox.getX(), grBox.getY(), grBox.getWidth(), grBox.getHeight() * grNorm, 2.0f);
     }
 
-    // 4. Tuner Cents Deviation Bar (Converged inside red screen rectangle)
+    // 4. Tuner Cents Deviation Bar (Converged inside screen rectangle)
     if (tunerToggleBtn.getToggleState())
     {
-        juce::Rectangle<float> bar (1024.0f * sx, 136.0f * sy, 142.0f * sx, 8.0f * sy);
+        juce::Rectangle<float> bar (1024.0f * sx, 134.0f * sy, 142.0f * sx, 8.0f * sy);
         g.setColour (juce::Colour (0xff060e16));
         g.fillRoundedRectangle (bar, 2.5f);
         g.setColour (juce::Colour (0xff2a4459));
@@ -376,86 +376,87 @@ void ThorAudioProcessorEditor::resized()
     if (resizerCorner != nullptr)
         resizerCorner->setBounds (getWidth() - 28, getHeight() - 28, 28, 28);
 
-    // 4. Tuner converged inside red rectangle + Save/Load icons shifted further right
-    tunerToggleBtn.setBounds  (S (1022, 110, 42, 22));
-    tunerMuteBtn.setBounds    (S (1067, 110, 48, 22));
-    tunerNoteLabel.setBounds  (S (1118, 110, 50, 22));
-    tunerCentsLabel.setBounds (S (1024, 143, 142, 12));
+    // 4. Tuner converged inside screen rectangle + Save/Load icons shifted right
+    tunerToggleBtn.setBounds  (S (1022, 108, 42, 22));
+    tunerMuteBtn.setBounds    (S (1067, 108, 48, 22));
+    tunerNoteLabel.setBounds  (S (1118, 108, 50, 22));
+    tunerCentsLabel.setBounds (S (1024, 141, 142, 12));
 
-    presetBox.setBounds     (S (892, 214, 194, 28));
-    prevPresetBtn.setBounds (S (1090, 214, 24, 28));
-    nextPresetBtn.setBounds (S (1116, 214, 24, 28));
-    savePresetBtn.setBounds (S (1162, 212, 42, 32));
-    loadPresetBtn.setBounds (S (1212, 212, 42, 32));
+    presetBox.setBounds     (S (892, 212, 194, 28));
+    prevPresetBtn.setBounds (S (1090, 212, 24, 28));
+    nextPresetBtn.setBounds (S (1116, 212, 24, 28));
+    savePresetBtn.setBounds (S (1166, 210, 42, 32));
+    loadPresetBtn.setBounds (S (1216, 210, 42, 32));
 
-    // 2 & 7. Left INPUT & Compact NOISE GATE aligned inside pre-drawn slots
-    input.setBounds      (S (13, 312, 68, 68));
-    gateOn.setBounds     (S (72, 682, 18, 18));
-    gateThresh.setBounds (S (30, 734, 34, 34));
+    // 2 & 7. Left INPUT & Compact NOISE GATE aligned to exact background centers
+    input.setBounds      (S (13, 266, 68, 68));
+    gateOn.setBounds     (S (65, 667, 16, 16));
+    gateThresh.setBounds (S (30, 718, 34, 34));
 
-    // 2 & 7. Right OUTPUT & Compact LIMITER aligned inside pre-drawn slots
-    output.setBounds   (S (1200, 312, 68, 68));
-    limOn.setBounds    (S (1252, 682, 18, 18));
-    limCeil.setBounds  (S (1217, 734, 34, 34));
+    // 2 & 7. Right OUTPUT & Compact LIMITER aligned to exact background centers
+    output.setBounds   (S (1200, 266, 68, 68));
+    limOn.setBounds    (S (1246, 667, 16, 16));
+    limCeil.setBounds  (S (1217, 718, 34, 34));
 
-    // 6 & 7. 01 COMPRESSOR (Enlarged COMP button centered in slot + 6 aligned knobs)
-    compon.setBounds (S (292, 533, 86, 26));
-    ct.setBounds     (S (196, 361, 60, 60));
-    cr.setBounds     (S (305, 361, 60, 60));
-    ca.setBounds     (S (414, 361, 60, 60));
-    crel.setBounds   (S (196, 488, 60, 60));
-    cmix.setBounds   (S (305, 488, 60, 60));
-    co.setBounds     (S (414, 488, 60, 60));
+    // 6 & 7. 01 COMPRESSOR (Button centered in bottom slot + 6 knobs aligned 1:1 to exact centers)
+    compon.setBounds (S (292, 518, 86, 24));
+    ct.setBounds     (S (196, 296, 60, 60));
+    cr.setBounds     (S (305, 296, 60, 60));
+    ca.setBounds     (S (414, 296, 60, 60));
+    crel.setBounds   (S (196, 423, 60, 60));
+    cmix.setBounds   (S (305, 423, 60, 60));
+    co.setBounds     (S (414, 423, 60, 60));
 
-    // 7. 02 PEDALS (9 knobs aligned + Enlarged hole LED + Large metal ring LED)
-    b1d.setBounds    (S (629, 377, 36, 36));
-    b1t.setBounds    (S (675, 377, 36, 36));
-    b1l.setBounds    (S (720, 377, 36, 36));
-    b1on.setBounds   (S (657, 526, 24, 24));
-    b1ring.setBounds (S (678, 468, 36, 36));
+    // 7. 02 PEDALS (9 knobs aligned at Y:324 + Hole LED + Large silver metal ring LED)
+    b1d.setBounds    (S (629, 324, 36, 36));
+    b1t.setBounds    (S (675, 324, 36, 36));
+    b1l.setBounds    (S (720, 324, 36, 36));
+    b1on.setBounds   (S (657, 512, 22, 22));
+    b1ring.setBounds (S (678, 456, 36, 36));
 
-    b2d.setBounds    (S (788, 377, 36, 36));
-    b2t.setBounds    (S (833, 377, 36, 36));
-    b2l.setBounds    (S (879, 377, 36, 36));
-    b2on.setBounds   (S (815, 526, 24, 24));
-    b2ring.setBounds (S (836, 468, 36, 36));
+    b2d.setBounds    (S (788, 324, 36, 36));
+    b2t.setBounds    (S (833, 324, 36, 36));
+    b2l.setBounds    (S (879, 324, 36, 36));
+    b2on.setBounds   (S (815, 512, 22, 22));
+    b2ring.setBounds (S (836, 456, 36, 36));
 
-    b3d.setBounds    (S (946, 377, 36, 36));
-    b3t.setBounds    (S (991, 377, 36, 36));
-    b3l.setBounds    (S (1037, 377, 36, 36));
-    b3on.setBounds   (S (974, 526, 24, 24));
-    b3ring.setBounds (S (994, 468, 36, 36));
+    b3d.setBounds    (S (946, 324, 36, 36));
+    b3t.setBounds    (S (991, 324, 36, 36));
+    b3l.setBounds    (S (1037, 324, 36, 36));
+    b3on.setBounds   (S (974, 512, 22, 22));
+    b3ring.setBounds (S (994, 456, 36, 36));
 
-    // 7. 03 888 AMPLIFIER 7 Main Knobs + 7 PRE EQ Knobs (1:1 Aligned)
-    gain.setBounds      (S (372, 623, 56, 56));
-    low.setBounds       (S (445, 623, 56, 56));
-    mid.setBounds       (S (520, 623, 56, 56));
-    high.setBounds      (S (593, 623, 56, 56));
-    presence.setBounds  (S (668, 623, 56, 56));
-    resonance.setBounds (S (742, 623, 56, 56));
-    master.setBounds    (S (817, 623, 56, 56));
+    // 7. 03 888 AMPLIFIER 7 Main Knobs + 7 PRE EQ Knobs (1:1 Measured Centers)
+    gain.setBounds      (S (372, 604, 56, 56));
+    low.setBounds       (S (445, 604, 56, 56));
+    mid.setBounds       (S (520, 604, 56, 56));
+    high.setBounds      (S (593, 604, 56, 56));
+    presence.setBounds  (S (668, 604, 56, 56));
+    resonance.setBounds (S (742, 604, 56, 56));
+    master.setBounds    (S (817, 604, 56, 56));
 
-    preHpf.setBounds      (S (451, 733, 36, 36));
-    preLpf.setBounds      (S (514, 733, 36, 36));
-    preBandGain.setBounds (S (578, 733, 36, 36));
-    preFreq.setBounds     (S (641, 733, 36, 36));
-    preQ.setBounds        (S (706, 733, 36, 36));
-    preMix.setBounds      (S (770, 733, 36, 36));
-    preVol.setBounds      (S (833, 733, 36, 36));
+    preHpf.setBounds      (S (451, 718, 36, 36));
+    preLpf.setBounds      (S (514, 718, 36, 36));
+    preBandGain.setBounds (S (578, 718, 36, 36));
+    preFreq.setBounds     (S (641, 718, 36, 36));
+    preQ.setBounds        (S (706, 718, 36, 36));
+    preMix.setBounds      (S (770, 718, 36, 36));
+    preVol.setBounds      (S (833, 718, 36, 36));
 
     // 5 & 7. 04 CABINET / IR (Enlarged centered Cab LED + 5 Post-EQ Knobs)
-    cabon.setBounds        (S (1036, 594, 36, 36));
-    cabNameLabel.setBounds (S (956, 682, 134, 22));
-    prevCabBtn.setBounds   (S (1092, 680, 22, 26));
-    nextCabBtn.setBounds   (S (1116, 680, 22, 26));
-    loadIrBtn.setBounds    (S (1140, 680, 26, 26));
+    cabon.setBounds        (S (1026, 580, 44, 44));
+    cabNameLabel.setBounds (S (956, 668, 134, 22));
+    prevCabBtn.setBounds   (S (1092, 666, 22, 26));
+    nextCabBtn.setBounds   (S (1116, 666, 22, 26));
+    loadIrBtn.setBounds    (S (1140, 666, 26, 26));
 
-    postHpf.setBounds      (S (937, 733, 36, 36));
-    postLpf.setBounds      (S (990, 733, 36, 36));
-    postPeak.setBounds     (S (1044, 733, 36, 36));
-    postFreq.setBounds     (S (1097, 733, 36, 36));
-    postQ.setBounds        (S (1150, 733, 36, 36));
+    postHpf.setBounds      (S (937, 718, 36, 36));
+    postLpf.setBounds      (S (990, 718, 36, 36));
 
-    // 3. Bottom Global BYPASS (Self-illuminated button matching Compressor style, no extra LED)
-    bypass.setBounds (S (1098, 814, 114, 30));
+    postPeak.setBounds     (S (1044, 718, 36, 36));
+    postFreq.setBounds     (S (1097, 718, 36, 36));
+    postQ.setBounds        (S (1150, 718, 36, 36));
+
+    // 3. Bottom Global BYPASS (Covers original BYPASS button slot completely)
+    bypass.setBounds (S (1146, 798, 108, 30));
 }
