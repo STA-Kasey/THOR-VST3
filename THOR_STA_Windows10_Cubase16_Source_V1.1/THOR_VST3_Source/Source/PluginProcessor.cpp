@@ -1,10 +1,11 @@
 #include "PluginProcessor.h"
 #include "PluginEditor.h"
 
-static std::unique_ptr<juce::AudioParameterFloat> pFloat (const char* id, const char* name, float lo, float hi, float def, const juce::String& unit = {})
+static std::unique_ptr<juce::AudioParameterFloat> pFloat (const char* id, const char* name, float lo, float hi, float def, const juce::String& unit = {}, float skew = 1.0f)
 {
-    return std::make_unique<juce::AudioParameterFloat>(juce::ParameterID{id, 1}, name,
-        juce::NormalisableRange<float>(lo, hi), def, unit);
+    juce::NormalisableRange<float> range (lo, hi);
+    range.setSkewForCentre (skew);
+    return std::make_unique<juce::AudioParameterFloat>(juce::ParameterID{id, 1}, name, range, def, unit);
 }
 static std::unique_ptr<juce::AudioParameterBool> pBool (const char* id, const char* name, bool def)
 { return std::make_unique<juce::AudioParameterBool>(juce::ParameterID{id, 1}, name, def); }
@@ -17,25 +18,31 @@ ThorAudioProcessor::APVTS::ParameterLayout ThorAudioProcessor::createParameterLa
     l.add(pBool("gateon", "Noise Gate On", true));
     l.add(pFloat("gatethresh", "Gate Threshold", -90.0f, -20.0f, -58.0f, " dB"));
 
+    // 01 Boost Pedals
     l.add(pBool("boost1on", "Green Scream On", false));
-    l.add(pFloat("boost1drive", "Green Scream Drive", 0.0f, 10.0f, 2.0f));
-    l.add(pFloat("boost1tone", "Green Scream Tone", 0.0f, 10.0f, 5.5f));
-    l.add(pFloat("boost1level", "Green Scream Level", 0.0f, 10.0f, 7.0f));
+    l.add(pFloat("boost1drive", "Green Scream Drive", 0.0f, 10.0f, 2.5f));
+    l.add(pFloat("boost1tone", "Green Scream Tone", 0.0f, 10.0f, 6.0f));
+    l.add(pFloat("boost1level", "Green Scream Level", 0.0f, 10.0f, 7.5f));
 
     l.add(pBool("boost2on", "Golden Drive On", false));
-    l.add(pFloat("boost2drive", "Golden Drive Drive", 0.0f, 10.0f, 3.0f));
-    l.add(pFloat("boost2tone", "Golden Drive Tone", 0.0f, 10.0f, 5.5f));
-    l.add(pFloat("boost2level", "Golden Drive Level", 0.0f, 10.0f, 6.5f));
+    l.add(pFloat("boost2drive", "Golden Drive Drive", 0.0f, 10.0f, 3.5f));
+    l.add(pFloat("boost2tone", "Golden Drive Tone", 0.0f, 10.0f, 6.0f));
+    l.add(pFloat("boost2level", "Golden Drive Level", 0.0f, 10.0f, 7.5f));
 
     l.add(pBool("boost3on", "Iron Boost On", false));
-    l.add(pFloat("boost3drive", "Iron Boost Drive", 0.0f, 10.0f, 1.5f));
-    l.add(pFloat("boost3tone", "Iron Boost Tone", 0.0f, 10.0f, 6.5f));
-    l.add(pFloat("boost3level", "Iron Boost Level", 0.0f, 10.0f, 7.5f));
+    l.add(pFloat("boost3drive", "Iron Boost Drive", 0.0f, 10.0f, 2.0f));
+    l.add(pFloat("boost3tone", "Iron Boost Tone", 0.0f, 10.0f, 7.0f));
+    l.add(pFloat("boost3level", "Iron Boost Level", 0.0f, 10.0f, 8.0f));
 
-    l.add(pFloat("pretight", "Pre-EQ Tight Cut", 40.0f, 250.0f, 95.0f, " Hz"));
-    l.add(pFloat("premid", "Pre-EQ Mid Push", -6.0f, 9.0f, 2.5f, " dB"));
-    l.add(pFloat("pregain", "Pre-EQ Volume", -24.0f, 24.0f, 0.0f, " dB"));
+    // Parametric Pre-Amp EQ (5 Knobs) + Pre-Amp Wet/Dry Mix
+    l.add(pFloat("prehpf", "Pre-EQ HPF", 20.0f, 2000.0f, 105.0f, " Hz", 180.0f));
+    l.add(pFloat("prefreq", "Pre-EQ Freq", 100.0f, 5000.0f, 850.0f, " Hz", 850.0f));
+    l.add(pFloat("prebandgain", "Pre-EQ Band Gain", -24.0f, 24.0f, 3.0f, " dB"));
+    l.add(pFloat("preq", "Pre-EQ Q", 0.3f, 10.0f, 1.2f, "", 1.5f));
+    l.add(pFloat("prevol", "Pre-EQ Volume", -48.0f, 48.0f, 0.0f, " dB"));
+    l.add(pFloat("premix", "Pre-Amp Wet/Dry Mix", 0.0f, 100.0f, 100.0f, " %"));
 
+    // 02 Compressor
     l.add(pBool("compon", "Compressor On", false));
     l.add(pFloat("compthreshold", "Compressor Threshold", -60.0f, 0.0f, -24.0f, " dB"));
     l.add(pFloat("compratio", "Compressor Ratio", 1.0f, 12.0f, 4.0f, ":1"));
@@ -44,19 +51,22 @@ ThorAudioProcessor::APVTS::ParameterLayout ThorAudioProcessor::createParameterLa
     l.add(pFloat("compmix", "Compressor Mix", 0.0f, 100.0f, 70.0f, " %"));
     l.add(pFloat("compout", "Compressor Output", -12.0f, 12.0f, 0.0f, " dB"));
 
+    // 03 888 Amplifier (Clean 0.0 -> Brutal High-Gain 10.0 + Resonance)
     l.add(pFloat("gain", "Amp Gain", 0.0f, 10.0f, 7.5f));
     l.add(pFloat("low", "Low", 0.0f, 10.0f, 6.5f));
-    l.add(pFloat("mid", "Mid", 0.0f, 10.0f, 7.0f));
-    l.add(pFloat("high", "High", 0.0f, 10.0f, 6.5f));
-    l.add(pFloat("presence", "Presence", 0.0f, 10.0f, 7.0f));
+    l.add(pFloat("mid", "Mid", 0.0f, 10.0f, 6.8f));
+    l.add(pFloat("high", "High", 0.0f, 10.0f, 6.8f));
+    l.add(pFloat("presence", "Presence", 0.0f, 10.0f, 7.2f));
     l.add(pFloat("master", "Power Amp Master", 0.0f, 10.0f, 8.0f));
     l.add(pFloat("resonance", "Power Amp Resonance", 0.0f, 10.0f, 6.5f));
 
+    // 04 Cabinet Simulation
     l.add(pBool("cab", "Cabinet On", true));
     l.add(std::make_unique<juce::AudioParameterChoice>(juce::ParameterID{"cabmodel", 1}, "Cabinet Model",
         juce::StringArray{"5150_MesaV30.wav", "THOR_1960_G12T75.wav", "STA_Fatboy_2x12.wav", "Custom External IR"}, 0));
-    l.add(pFloat("micpos", "Mic Position", 0.0f, 100.0f, 50.0f, " %"));
+    l.add(pFloat("micpos", "Mic Position", 0.0f, 100.0f, 45.0f, " %"));
 
+    // Output Brickwall Limiter
     l.add(pBool("limon", "Output Limiter On", true));
     l.add(pFloat("limceil", "Limiter Ceiling", -6.0f, 0.0f, -0.3f, " dB"));
     l.add(pBool("bypass", "Bypass", false));
@@ -68,6 +78,7 @@ ThorAudioProcessor::ThorAudioProcessor()
                                   .withOutput("Output", juce::AudioChannelSet::stereo(), true)),
    parameters(*this, nullptr, "THOR_STATE", createParameterLayout())
 {
+    oversampler = std::make_unique<juce::dsp::Oversampling<float>> (2, 2, juce::dsp::Oversampling<float>::filterHalfBandPolyphaseIIR);
     loadDefaultIR();
 }
 
@@ -109,7 +120,7 @@ juce::String ThorAudioProcessor::getCurrentCabName() const
 
 juce::StringArray ThorAudioProcessor::getFactoryPresetNames() const
 {
-    return { "STA Metal Power", "Djent Tight 7-String", "888 Brutal Rhythm", "Klon Solo Lead", "Classic Crunch Rock", "Raw Amp (Cab Off)" };
+    return { "STA Metal Power", "Djent Tight 7-String", "888 Brutal Rhythm", "Klon Solo Lead", "Crystal Clean", "Raw Amp (Cab Off)" };
 }
 void ThorAudioProcessor::loadFactoryPreset (int index)
 {
@@ -124,51 +135,52 @@ void ThorAudioProcessor::loadFactoryPreset (int index)
     setP ("gateon", 1.0f); setP ("gatethresh", -58.0f);
     setP ("boost1on", 0.0f); setP ("boost2on", 0.0f); setP ("boost3on", 0.0f);
     setP ("compon", 0.0f); setP ("cab", 1.0f); setP ("cabmodel", 0.0f);
+    setP ("prehpf", 105.0f); setP ("prefreq", 850.0f); setP ("prebandgain", 3.0f);
+    setP ("preq", 1.2f); setP ("prevol", 0.0f); setP ("premix", 100.0f);
     setP ("limon", 1.0f); setP ("limceil", -0.3f); setP ("bypass", 0.0f);
 
-    if (currentPresetIndex == 0)
+    if (currentPresetIndex == 0) // STA Metal Power
     {
-        setP ("boost1on", 1.0f); setP ("boost1drive", 1.5f); setP ("boost1tone", 6.0f); setP ("boost1level", 7.2f);
-        setP ("pretight", 95.0f); setP ("premid", 2.5f); setP ("pregain", 0.0f);
-        setP ("gain", 7.5f); setP ("low", 6.5f); setP ("mid", 7.0f); setP ("high", 6.5f);
-        setP ("presence", 7.0f); setP ("master", 8.0f); setP ("resonance", 6.5f); setP ("micpos", 45.0f);
+        setP ("boost1on", 1.0f); setP ("boost1drive", 2.5f); setP ("boost1tone", 6.0f); setP ("boost1level", 7.8f);
+        setP ("gain", 7.5f); setP ("low", 6.5f); setP ("mid", 6.8f); setP ("high", 6.8f);
+        setP ("presence", 7.2f); setP ("master", 8.0f); setP ("resonance", 6.5f); setP ("micpos", 45.0f);
     }
-    else if (currentPresetIndex == 1)
+    else if (currentPresetIndex == 1) // Djent Tight 7-String
     {
         setP ("gatethresh", -48.0f);
-        setP ("boost3on", 1.0f); setP ("boost3drive", 1.0f); setP ("boost3tone", 7.5f); setP ("boost3level", 8.0f);
-        setP ("pretight", 155.0f); setP ("premid", 4.5f); setP ("pregain", 2.0f);
-        setP ("gain", 6.8f); setP ("low", 5.5f); setP ("mid", 7.8f); setP ("high", 7.2f);
-        setP ("presence", 7.8f); setP ("master", 7.5f); setP ("resonance", 5.0f); setP ("micpos", 30.0f);
+        setP ("boost3on", 1.0f); setP ("boost3drive", 1.8f); setP ("boost3tone", 8.0f); setP ("boost3level", 8.5f);
+        setP ("prehpf", 185.0f); setP ("prefreq", 1400.0f); setP ("prebandgain", 6.0f); setP ("preq", 1.8f); setP ("premix", 85.0f);
+        setP ("gain", 7.2f); setP ("low", 5.8f); setP ("mid", 7.8f); setP ("high", 7.4f);
+        setP ("presence", 7.8f); setP ("master", 7.8f); setP ("resonance", 5.2f); setP ("micpos", 30.0f);
     }
-    else if (currentPresetIndex == 2)
+    else if (currentPresetIndex == 2) // 888 Brutal Rhythm
     {
-        setP ("boost1on", 1.0f); setP ("boost1drive", 2.5f); setP ("boost1tone", 5.5f); setP ("boost1level", 7.5f);
-        setP ("pretight", 110.0f); setP ("premid", 1.5f); setP ("pregain", 1.5f);
-        setP ("gain", 8.5f); setP ("low", 7.2f); setP ("mid", 5.2f); setP ("high", 7.0f);
-        setP ("presence", 7.5f); setP ("master", 8.5f); setP ("resonance", 7.8f); setP ("micpos", 50.0f);
+        setP ("boost1on", 1.0f); setP ("boost1drive", 3.0f); setP ("boost1tone", 5.5f); setP ("boost1level", 8.2f);
+        setP ("prehpf", 115.0f); setP ("prefreq", 780.0f); setP ("prebandgain", 4.5f); setP ("prevol", 4.0f);
+        setP ("gain", 9.0f); setP ("low", 7.4f); setP ("mid", 5.4f); setP ("high", 7.2f);
+        setP ("presence", 7.8f); setP ("master", 8.5f); setP ("resonance", 8.0f); setP ("micpos", 45.0f);
     }
-    else if (currentPresetIndex == 3)
+    else if (currentPresetIndex == 3) // Klon Solo Lead
     {
-        setP ("boost2on", 1.0f); setP ("boost2drive", 4.5f); setP ("boost2tone", 6.2f); setP ("boost2level", 7.5f);
+        setP ("boost2on", 1.0f); setP ("boost2drive", 5.5f); setP ("boost2tone", 6.5f); setP ("boost2level", 8.2f);
         setP ("compon", 1.0f); setP ("compthreshold", -22.0f); setP ("compratio", 4.0f); setP ("compmix", 65.0f);
-        setP ("pretight", 80.0f); setP ("premid", 3.5f); setP ("pregain", 1.0f);
-        setP ("gain", 7.8f); setP ("low", 6.2f); setP ("mid", 8.2f); setP ("high", 6.5f);
-        setP ("presence", 6.2f); setP ("master", 8.2f); setP ("resonance", 6.0f); setP ("micpos", 60.0f);
+        setP ("prehpf", 85.0f); setP ("prefreq", 950.0f); setP ("prebandgain", 5.0f); setP ("prevol", 2.0f);
+        setP ("gain", 8.2f); setP ("low", 6.2f); setP ("mid", 8.4f); setP ("high", 6.8f);
+        setP ("presence", 6.5f); setP ("master", 8.2f); setP ("resonance", 6.0f); setP ("micpos", 55.0f);
     }
-    else if (currentPresetIndex == 4)
+    else if (currentPresetIndex == 4) // Crystal Clean
     {
-        setP ("boost2on", 1.0f); setP ("boost2drive", 3.5f); setP ("boost2tone", 5.8f); setP ("boost2level", 6.5f);
-        setP ("pretight", 70.0f); setP ("premid", 1.0f); setP ("pregain", -2.0f);
-        setP ("gain", 5.2f); setP ("low", 6.0f); setP ("mid", 7.5f); setP ("high", 6.2f);
-        setP ("presence", 6.0f); setP ("master", 8.8f); setP ("resonance", 6.2f);
-        setP ("cabmodel", 1.0f); setP ("micpos", 55.0f);
+        setP ("compon", 1.0f); setP ("compthreshold", -26.0f); setP ("compratio", 3.0f); setP ("compmix", 50.0f);
+        setP ("prehpf", 60.0f); setP ("prebandgain", 0.0f); setP ("prevol", -4.0f);
+        setP ("gain", 0.5f); setP ("low", 5.5f); setP ("mid", 6.0f); setP ("high", 7.2f);
+        setP ("presence", 7.5f); setP ("master", 8.5f); setP ("resonance", 5.0f);
+        setP ("cabmodel", 1.0f); setP ("micpos", 50.0f);
     }
-    else if (currentPresetIndex == 5)
+    else if (currentPresetIndex == 5) // Raw Amp (Cab Off)
     {
         setP ("cab", 0.0f);
-        setP ("gain", 7.5f); setP ("low", 6.5f); setP ("mid", 7.0f); setP ("high", 6.5f);
-        setP ("presence", 7.0f); setP ("master", 8.0f); setP ("resonance", 6.5f);
+        setP ("gain", 7.8f); setP ("low", 6.5f); setP ("mid", 7.0f); setP ("high", 6.8f);
+        setP ("presence", 7.2f); setP ("master", 8.0f); setP ("resonance", 6.5f);
     }
 }
 
@@ -178,13 +190,16 @@ void ThorAudioProcessor::prepareToPlay (double sr, int block)
     juce::dsp::ProcessSpec spec { currentSampleRate, (juce::uint32) block, (juce::uint32) getTotalNumOutputChannels() };
     defaultConvolution.prepare (spec);
     customConvolution.prepare (spec);
+    oversampler->initProcessing ((size_t) block);
+    oversampler->reset();
 
     for (int c = 0; c < 2; ++c)
     {
         b1Hp[c].reset(); b1Mid[c].reset(); b1Lp[c].reset();
         b2Hp[c].reset(); b2Mid[c].reset(); b2Tone[c].reset();
         b3Hp[c].reset(); b3High[c].reset();
-        preEqHp[c].reset(); preEqMid[c].reset();
+        preEqHp[c].reset(); preEqPeak[c].reset();
+        stage1Hp[c].reset(); stage3Lp[c].reset();
         ampLow[c].reset(); ampMid[c].reset(); ampHigh[c].reset(); ampPres[c].reset(); ampResonance[c].reset();
         cabHp[c].reset(); cabRes[c].reset(); cabDip[c].reset(); cabLp[c].reset(); micFilter[c].reset();
         compEnv[c] = 0.0f; gateEnv[c] = 0.0f; gateGain[c] = 1.0f; limEnv[c] = 1.0f;
@@ -193,52 +208,67 @@ void ThorAudioProcessor::prepareToPlay (double sr, int block)
 }
 
 void ThorAudioProcessor::releaseResources() {}
+
 void ThorAudioProcessor::updateFilters()
 {
     if (currentSampleRate <= 0) return;
+    double osRate = currentSampleRate * 4.0;
 
-    float b1ToneFreq = 1800.0f + get("boost1tone") * 320.0f;
-    float b2ToneDb   = (get("boost2tone") - 5.0f) * 2.2f;
-    float b3BiteGain = juce::Decibels::decibelsToGain((get("boost3tone") - 5.0f) * 1.4f);
+    float b1ToneFreq = 1600.0f + get("boost1tone") * 380.0f;
+    float b2ToneDb   = (get("boost2tone") - 5.0f) * 2.8f;
+    float b3BiteDb   = 4.0f + get("boost3tone") * 1.1f;
 
-    float preHpFreq  = get("pretight");
-    float preMidGain = juce::Decibels::decibelsToGain(get("premid"));
+    // 5-Knob Parametric Pre-EQ
+    float preHpFreq   = juce::jlimit (20.0f, 2000.0f, get("prehpf"));
+    float prePeakFreq = juce::jlimit (100.0f, 5000.0f, get("prefreq"));
+    float prePeakGain = juce::Decibels::decibelsToGain (get("prebandgain"));
+    float prePeakQ    = juce::jlimit (0.3f, 10.0f, get("preq"));
 
-    float lowDb  = (get("low") - 5.0f) * 2.4f;
-    float midDb  = (get("mid") - 5.0f) * 2.2f;
-    float highDb = (get("high") - 5.0f) * 2.4f;
-    float presDb = (get("presence") - 5.0f) * 2.6f;
-    float resDb  = (get("resonance") - 5.0f) * 2.4f;
+    float lowDb  = (get("low") - 5.0f) * 2.6f;
+    float midDb  = (get("mid") - 5.0f) * 2.4f;
+    float highDb = (get("high") - 5.0f) * 2.6f;
+    float presDb = (get("presence") - 5.0f) * 2.8f;
+    float resDb  = (get("resonance") - 5.0f) * 2.6f;
 
     int cabIdx = (int) get("cabmodel");
     float micPos = get("micpos") * 0.01f;
-    float micCutoff = 11000.0f - micPos * 6200.0f;
+    float micCutoff = 11500.0f - micPos * 6500.0f;
 
     float resFreq = 95.0f, dipFreq = 1400.0f, cabLpFreq = 6400.0f;
     if (cabIdx == 2) { resFreq = 85.0f; dipFreq = 2100.0f; cabLpFreq = 5200.0f; }
 
     for (int c = 0; c < 2; ++c)
     {
-        b1Hp[c].coefficients  = Coeffs::makeHighPass (currentSampleRate, 150.0f, 0.707f);
-        b1Mid[c].coefficients = Coeffs::makePeakFilter (currentSampleRate, 740.0f, 1.1f, juce::Decibels::decibelsToGain(6.5f));
+        // Boost 1: Green Scream (720Hz Mid Hump +11dB)
+        b1Hp[c].coefficients  = Coeffs::makeHighPass (currentSampleRate, 165.0f, 0.85f);
+        b1Mid[c].coefficients = Coeffs::makePeakFilter (currentSampleRate, 720.0f, 1.35f, juce::Decibels::decibelsToGain(11.0f));
         b1Lp[c].coefficients  = Coeffs::makeLowPass (currentSampleRate, b1ToneFreq, 0.707f);
 
-        b2Hp[c].coefficients   = Coeffs::makeHighPass (currentSampleRate, 110.0f, 0.707f);
-        b2Mid[c].coefficients  = Coeffs::makePeakFilter (currentSampleRate, 1020.0f, 1.15f, juce::Decibels::decibelsToGain(7.5f));
-        b2Tone[c].coefficients = Coeffs::makeHighShelf (currentSampleRate, 1800.0f, 0.75f, juce::Decibels::decibelsToGain(b2ToneDb));
+        // Boost 2: Golden Drive (Klon Centaur: 1.1kHz +10dB)
+        b2Hp[c].coefficients   = Coeffs::makeHighPass (currentSampleRate, 120.0f, 0.75f);
+        b2Mid[c].coefficients  = Coeffs::makePeakFilter (currentSampleRate, 1100.0f, 1.25f, juce::Decibels::decibelsToGain(10.0f));
+        b2Tone[c].coefficients = Coeffs::makeHighShelf (currentSampleRate, 1900.0f, 0.75f, juce::Decibels::decibelsToGain(b2ToneDb));
 
-        b3Hp[c].coefficients   = Coeffs::makeHighPass (currentSampleRate, 220.0f, 0.85f);
-        b3High[c].coefficients = Coeffs::makePeakFilter (currentSampleRate, 1650.0f, 1.3f, b3BiteGain * 1.45f);
+        // Boost 3: Iron Boost (260Hz Tight Cut + 2.2kHz Bite)
+        b3Hp[c].coefficients   = Coeffs::makeHighPass (currentSampleRate, 260.0f, 1.05f);
+        b3High[c].coefficients = Coeffs::makePeakFilter (currentSampleRate, 2200.0f, 1.4f, juce::Decibels::decibelsToGain(b3BiteDb));
 
-        preEqHp[c].coefficients  = Coeffs::makeHighPass (currentSampleRate, preHpFreq, 0.75f);
-        preEqMid[c].coefficients = Coeffs::makePeakFilter (currentSampleRate, 850.0f, 1.2f, preMidGain);
+        // Parametric Pre-Amp EQ
+        preEqHp[c].coefficients   = Coeffs::makeHighPass (currentSampleRate, preHpFreq, 0.75f);
+        preEqPeak[c].coefficients = Coeffs::makePeakFilter (currentSampleRate, prePeakFreq, prePeakQ, prePeakGain);
 
+        // Inter-stage coupling (preserves thick low punch at 65Hz)
+        stage1Hp[c].coefficients = Coeffs::makeHighPass (osRate, 65.0f, 0.707f);
+        stage3Lp[c].coefficients = Coeffs::makeLowPass (osRate, 8200.0f, 0.707f);
+
+        // 888 Amp EQ + Power Amp Resonance
         ampLow[c].coefficients       = Coeffs::makeLowShelf (currentSampleRate, 110.0f, 0.75f, juce::Decibels::decibelsToGain(lowDb));
         ampMid[c].coefficients       = Coeffs::makePeakFilter (currentSampleRate, 520.0f, 1.0f, juce::Decibels::decibelsToGain(midDb));
         ampHigh[c].coefficients      = Coeffs::makeHighShelf (currentSampleRate, 2400.0f, 0.75f, juce::Decibels::decibelsToGain(highDb));
         ampPres[c].coefficients      = Coeffs::makeHighShelf (currentSampleRate, 4600.0f, 0.85f, juce::Decibels::decibelsToGain(presDb));
         ampResonance[c].coefficients = Coeffs::makePeakFilter (currentSampleRate, 92.0f, 1.4f, juce::Decibels::decibelsToGain(resDb));
 
+        // Built-in Cab EQ + Mic Position
         cabHp[c].coefficients     = Coeffs::makeHighPass (currentSampleRate, 75.0f, 0.85f);
         cabRes[c].coefficients    = Coeffs::makePeakFilter (currentSampleRate, resFreq, 2.2f, juce::Decibels::decibelsToGain(4.5f));
         cabDip[c].coefficients    = Coeffs::makePeakFilter (currentSampleRate, dipFreq, 1.8f, juce::Decibels::decibelsToGain(-5.5f));
@@ -246,7 +276,6 @@ void ThorAudioProcessor::updateFilters()
         micFilter[c].coefficients = Coeffs::makeLowPass (currentSampleRate, micCutoff, 0.707f);
     }
 }
-
 void ThorAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer&)
 {
     juce::ScopedNoDenormals noDenormals;
@@ -276,21 +305,26 @@ void ThorAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::M
     const float gateAtt = std::exp (-1.0f / (float) (currentSampleRate * 0.0005));
     const float gateRel = std::exp (-1.0f / (float) (currentSampleRate * 0.045));
 
+    // High-impact Boost Pedals
     const bool b1 = get ("boost1on") > 0.5f;
-    const float b1Drive = 1.2f + get ("boost1drive") * 0.65f;
-    const float b1Lvl = juce::Decibels::decibelsToGain ((get ("boost1level") - 5.0f) * 2.2f);
+    const float b1Drive = 2.0f + get ("boost1drive") * 1.4f;
+    const float b1Lvl = juce::Decibels::decibelsToGain ((get ("boost1level") - 3.5f) * 3.2f);
 
     const bool b2 = get ("boost2on") > 0.5f;
     const float b2NormDrive = get ("boost2drive") * 0.1f;
-    const float b2CleanRatio = 1.0f - (b2NormDrive * 0.75f);
-    const float b2DirtGain = 1.4f + b2NormDrive * 8.5f;
-    const float b2Lvl = juce::Decibels::decibelsToGain ((get ("boost2level") - 5.0f) * 2.6f);
+    const float b2CleanRatio = 1.0f - (b2NormDrive * 0.65f);
+    const float b2DirtGain = 2.5f + b2NormDrive * 14.0f;
+    const float b2Lvl = juce::Decibels::decibelsToGain ((get ("boost2level") - 3.5f) * 3.4f);
 
     const bool b3 = get ("boost3on") > 0.5f;
-    const float b3Drive = 1.15f + get ("boost3drive") * 0.45f;
-    const float b3Lvl = juce::Decibels::decibelsToGain ((get ("boost3level") - 5.0f) * 2.4f);
+    const float b3Drive = 1.6f + get ("boost3drive") * 0.9f;
+    const float b3Lvl = juce::Decibels::decibelsToGain ((get ("boost3level") - 3.0f) * 3.5f);
 
-    const float preEqVolGain = juce::Decibels::decibelsToGain (get ("pregain"));
+    // Pre-Amp EQ Volume (+/- 48 dB) & Wet/Dry Mix (0% - 100%)
+    const float preEqVolGain = juce::Decibels::decibelsToGain (get ("prevol"));
+    const float preWetMix = get ("premix") * 0.01f;
+    const float preDryMix = 1.0f - preWetMix;
+
     const bool compOn = get ("compon") > 0.5f;
     const float compThresh = get ("compthreshold");
     const float compRatio = get ("compratio");
@@ -299,14 +333,22 @@ void ThorAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::M
     const float compMix = get ("compmix") * 0.01f;
     const float compOut = juce::Decibels::decibelsToGain (get ("compout"));
 
-    const float ampDrive = 1.5f + std::pow (get ("gain") / 10.0f, 1.35f) * 18.0f;
+    // Wide-range 888 Gain Staging: 0.0 = 1.0x Crystal Clean -> 10.0 = Brutal High-Gain
+    const float gainNorm = get ("gain") * 0.1f;
+    const float stage1Drive = 1.0f + std::pow (gainNorm, 1.8f) * 26.0f;
+    const float stage2Drive = 1.0f + std::pow (gainNorm, 1.5f) * 14.0f;
+    const float stage3Drive = 1.0f + std::pow (gainNorm, 1.3f) * 8.0f;
+    const float preampMakeup = 0.85f / (1.0f + gainNorm * 0.65f);
+
     const float masterNorm = get ("master") / 10.0f;
-    const float powerAmpDrive = 0.6f + masterNorm * 1.85f;
-    const float powerAmpCompensate = 1.0f / (1.0f + masterNorm * 0.35f);
+    const float powerAmpDrive = 0.7f + masterNorm * 2.2f;
+    const float powerAmpCompensate = 1.0f / (1.0f + masterNorm * 0.4f);
+
     const bool cabOn = get ("cab") > 0.5f;
     const int cabIdx = (int) get ("cabmodel");
     const bool useConvolution = cabOn && (cabIdx == 0 || (cabIdx == 3 && hasCustomIR));
 
+    // Pre-Amp Stage: Input -> Gate -> [Dry DI] vs [Boosts -> Comp -> Parametric Pre-EQ] -> Pre-Mix
     for (int c = 0; c < juce::jmin (2, channels); ++c)
     {
         auto* x = buffer.getWritePointer (c);
@@ -326,58 +368,99 @@ void ThorAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::M
                 s *= gateGain[c];
             }
 
+            const float dryDI = s;
+            float wet = s;
+
             if (b1)
             {
-                s = b1Hp[c].processSample (s);
-                s = b1Mid[c].processSample (s);
-                s = std::tanh (s * b1Drive);
-                s = b1Lp[c].processSample (s) * b1Lvl;
+                wet = b1Hp[c].processSample (wet);
+                wet = b1Mid[c].processSample (wet);
+                wet = std::tanh (wet * b1Drive);
+                wet = b1Lp[c].processSample (wet) * b1Lvl;
             }
 
             if (b2)
             {
-                float cleanPath = s * b2CleanRatio;
-                float dirt = b2Hp[c].processSample (s);
+                float cleanPath = wet * b2CleanRatio;
+                float dirt = b2Hp[c].processSample (wet);
                 dirt = b2Mid[c].processSample (dirt) * b2DirtGain;
-                float clipped = (2.0f / juce::MathConstants<float>::pi) * std::atan (dirt * 1.6f);
-                s = b2Tone[c].processSample (cleanPath + clipped) * b2Lvl;
+                float clipped = juce::jlimit (-0.85f, 0.85f, (2.0f / juce::MathConstants<float>::pi) * std::atan (dirt * 2.2f));
+                wet = b2Tone[c].processSample (cleanPath + clipped) * b2Lvl;
             }
 
             if (b3)
             {
-                s = b3Hp[c].processSample (s);
-                s = b3High[c].processSample (s);
-                s = std::tanh (s * b3Drive) * b3Lvl;
+                wet = b3Hp[c].processSample (wet);
+                wet = b3High[c].processSample (wet);
+                wet = std::tanh (wet * b3Drive) * b3Lvl;
             }
 
             if (compOn)
             {
-                const float preComp = s;
-                const float v = std::abs (s);
+                const float preComp = wet;
+                const float v = std::abs (wet);
                 compEnv[c] = v > compEnv[c] ? compA * compEnv[c] + (1.0f - compA) * v : compR * compEnv[c] + (1.0f - compR) * v;
                 const float envDb = juce::Decibels::gainToDecibels (compEnv[c] + 1.0e-8f);
                 const float over = juce::jmax (0.0f, envDb - compThresh);
                 const float redDb = over * (1.0f - 1.0f / compRatio);
-                const float wet = s * juce::Decibels::decibelsToGain (-redDb) * compOut;
-                s = preComp * (1.0f - compMix) + wet * compMix;
+                const float compWet = wet * juce::Decibels::decibelsToGain (-redDb) * compOut;
+                wet = preComp * (1.0f - compMix) + compWet * compMix;
             }
 
-            s = preEqHp[c].processSample (s);
-            s = preEqMid[c].processSample (s);
-            s *= preEqVolGain;
+            wet = preEqHp[c].processSample (wet);
+            wet = preEqPeak[c].processSample (wet);
+            wet *= preEqVolGain;
 
-            s *= ampDrive;
-            s = std::tanh (s * 1.4f);
-            s = std::tanh ((s + 0.12f * s * s) * 1.35f);
+            x[n] = dryDI * preDryMix + wet * preWetMix;
+        }
+    }
+
+    // 4x Oversampled 888 Tube Preamp (Clean at 0.0 -> Thick Brutal Metal at 10.0)
+    juce::dsp::AudioBlock<float> baseBlock (buffer);
+    auto osBlock = oversampler->processSamplesUp (baseBlock);
+    const int osSamples = (int) osBlock.getNumSamples();
+
+    for (int c = 0; c < juce::jmin (2, (int) osBlock.getNumChannels()); ++c)
+    {
+        auto* x = osBlock.getChannelPointer (c);
+        for (int n = 0; n < osSamples; ++n)
+        {
+            float s = x[n] * stage1Drive;
+
+            // Stage 1: Clean linear at low gain, asymmetric tube bite at high gain
+            s = (s >= 0.0f) ? std::tanh (s) : std::tanh (s * 0.88f);
+            s = stage1Hp[c].processSample (s) * stage2Drive;
+
+            // Stage 2: High-voltage cascading saturation
+            s = (2.0f / juce::MathConstants<float>::pi) * std::atan (s * 1.45f);
+            s *= stage3Drive;
+
+            // Stage 3: Thick modern metal hard-knee crunch
+            float hardClipped = juce::jlimit (-0.96f, 0.96f, s * 1.35f);
+            s = 0.6f * hardClipped + 0.4f * std::tanh (s * 1.5f);
+
+            // Stage 4: Cathode follower compression & fizz smoothing
             s = std::tanh (s * 1.25f);
-            s *= 0.45f;
+            s = stage3Lp[c].processSample (s) * preampMakeup;
 
+            x[n] = s;
+        }
+    }
+    oversampler->processSamplesDown (baseBlock);
+
+    // Tone Stack, Power Amp & Cab Simulation
+    for (int c = 0; c < juce::jmin (2, channels); ++c)
+    {
+        auto* x = buffer.getWritePointer (c);
+        for (int n = 0; n < numSamples; ++n)
+        {
+            float s = x[n];
             s = ampLow[c].processSample (s);
             s = ampMid[c].processSample (s);
             s = ampHigh[c].processSample (s);
             s = ampPres[c].processSample (s);
 
-            s = std::tanh (s * powerAmpDrive) * masterNorm * powerAmpCompensate * 1.35f;
+            s = std::tanh (s * powerAmpDrive) * masterNorm * powerAmpCompensate * 1.5f;
             s = ampResonance[c].processSample (s);
 
             if (cabOn && !useConvolution)
@@ -388,7 +471,6 @@ void ThorAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::M
                 s = cabLp[c].processSample (s);
                 s = micFilter[c].processSample (s);
             }
-
             x[n] = s;
         }
     }
@@ -422,10 +504,8 @@ void ThorAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::M
             {
                 float absS = std::abs (s);
                 float neededGain = (absS > ceilingLin) ? (ceilingLin / absS) : 1.0f;
-                if (neededGain < limEnv[c])
-                    limEnv[c] = neededGain;
-                else
-                    limEnv[c] = limRel * limEnv[c] + (1.0f - limRel) * neededGain;
+                if (neededGain < limEnv[c]) limEnv[c] = neededGain;
+                else limEnv[c] = limRel * limEnv[c] + (1.0f - limRel) * neededGain;
                 s *= limEnv[c];
             }
             x[n] = s;
@@ -433,30 +513,25 @@ void ThorAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::M
     }
 
     if (channels > 0) outputLevelL.store (buffer.getMagnitude (0, 0, numSamples));
-    if (channels > 1) outputLevelR.store (buffer.getMagnitude (1, 0, numSamples));
-    else outputLevelR.store (outputLevelL.load());
+if (channels > 1) outputLevelR.store (buffer.getMagnitude (1, 0, numSamples));
+else outputLevelR.store (outputLevelL.load());
 }
-
 juce::AudioProcessorEditor* ThorAudioProcessor::createEditor() { return new ThorAudioProcessorEditor(*this); }
-
 void ThorAudioProcessor::getStateInformation (juce::MemoryBlock& dest)
 {
-    auto state = parameters.copyState();
-    std::unique_ptr<juce::XmlElement> xml (state.createXml());
-    xml->setAttribute ("customIRPath", customIRPath);
-    copyXmlToBinary (*xml, dest);
+auto state = parameters.copyState();
+std::unique_ptrjuce::XmlElement xml (state.createXml());
+xml->setAttribute ("customIRPath", customIRPath);
+copyXmlToBinary (*xml, dest);
 }
-
 void ThorAudioProcessor::setStateInformation (const void* data, int size)
 {
-    std::unique_ptr<juce::XmlElement> xml (getXmlFromBinary (data, size));
-    if (xml && xml->hasTagName (parameters.state.getType()))
-    {
-        parameters.replaceState (juce::ValueTree::fromXml (*xml));
-        juce::String savedPath = xml->getStringAttribute ("customIRPath");
-        if (savedPath.isNotEmpty())
-            loadCustomIR (juce::File (savedPath));
-    }
+std::unique_ptrjuce::XmlElement xml (getXmlFromBinary (data, size));
+if (xml && xml->hasTagName (parameters.state.getType()))
+{
+parameters.replaceState (juce::ValueTree::fromXml (*xml));
+juce::String savedPath = xml->getStringAttribute ("customIRPath");
+if (savedPath.isNotEmpty()) loadCustomIR (juce::File (savedPath));
 }
-
+}
 juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter() { return new ThorAudioProcessor(); }
