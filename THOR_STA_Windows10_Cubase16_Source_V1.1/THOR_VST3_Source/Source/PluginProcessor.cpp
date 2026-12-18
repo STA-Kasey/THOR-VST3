@@ -3,10 +3,11 @@
 
 static std::unique_ptr<juce::AudioParameterFloat> pFloat (const char* id, const char* name, float lo, float hi, float def, const juce::String& unit = {}, float skew = 1.0f)
 {
-    juce::NormalisableRange<float> range (lo, hi);
-    range.setSkewForCentre (skew);
+    juce::NormalisableRange<float> range (lo, hi, 0.01f);
+    if (skew != 1.0f) range.setSkewForCentre (skew);
     return std::make_unique<juce::AudioParameterFloat>(juce::ParameterID{id, 1}, name, range, def, unit);
 }
+
 static std::unique_ptr<juce::AudioParameterBool> pBool (const char* id, const char* name, bool def)
 { return std::make_unique<juce::AudioParameterBool>(juce::ParameterID{id, 1}, name, def); }
 
