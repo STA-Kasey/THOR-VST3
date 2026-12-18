@@ -33,11 +33,8 @@ public:
     void loadCustomIR (const juce::File& file);
     juce::String getCurrentCabName() const;
 
-    // Factory Presets & File Save/Load
     juce::StringArray getFactoryPresetNames() const;
     void loadFactoryPreset (int index);
-    void savePresetToFile (const juce::File& file);
-    void loadPresetFromFile (const juce::File& file);
     int currentPresetIndex = 0;
 
     using APVTS = juce::AudioProcessorValueTreeState;
@@ -51,14 +48,14 @@ private:
     using Filter = juce::dsp::IIR::Filter<float>;
     using Coeffs = juce::dsp::IIR::Coefficients<float>;
 
-    // Pedal & Pre-EQ filters
+    // Pedal & Pre-EQ filters (per channel)
     Filter b1Hp[2], b1Mid[2], b1Lp[2];
     Filter b2Hp[2], b2Mid[2], b2Tone[2];
     Filter b3Hp[2], b3High[2];
     Filter preEqHp[2], preEqMid[2];
 
-    // 888 Amp Tone Stack & Power Amp Resonance
-    Filter ampLow[2], ampMid[2], ampHigh[2], ampPres[2], ampRes[2];
+    // Amp Tone Stack & Power Amp Resonance filters (per channel)
+    Filter ampLow[2], ampMid[2], ampHigh[2], ampPres[2], ampResonance[2];
 
     // Built-in Cab EQ models & Mic Position filter
     Filter cabHp[2], cabRes[2], cabDip[2], cabLp[2], micFilter[2];
@@ -74,10 +71,9 @@ private:
     float compEnv[2] = { 0.0f, 0.0f };
     float gateEnv[2] = { 0.0f, 0.0f };
     float gateGain[2] = { 1.0f, 1.0f };
-    float limiterEnv = 1.0f;
+    float limEnv[2] = { 1.0f, 1.0f };
 
     float get (const char* id) const;
-    void setParam (const char* id, float val);
     void updateFilters();
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (ThorAudioProcessor)
 };
