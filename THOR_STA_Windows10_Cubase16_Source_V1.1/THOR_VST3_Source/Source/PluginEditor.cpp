@@ -381,12 +381,12 @@ void ThorAudioProcessorEditor::resized()
 
     // Left INPUT & NOISE GATE (Compact 42px knob + small non-overlapping LED switch)
     input.setBounds      (S (18, 262, 72, 72));
-    gateOn.setBounds     (S (68, 665, 22, 22));
+    gateOn.setBounds     (S (68, 660, 18, 18));
     gateThresh.setBounds (S (33, 701, 42, 42));
 
     // Right OUTPUT & LIMITER (Compact 42px knob + small non-overlapping LED switch)
     output.setBounds   (S (1190, 262, 72, 72));
-    limOn.setBounds    (S (1245, 665, 22, 22));
+    limOn.setBounds    (S (1246, 660, 18, 18));
     limCeil.setBounds  (S (1205, 701, 42, 42));
 
     // 01 COMPRESSOR (Exact 1:1 concentric alignment with 6 knobs; small toggle won't block clicks)
