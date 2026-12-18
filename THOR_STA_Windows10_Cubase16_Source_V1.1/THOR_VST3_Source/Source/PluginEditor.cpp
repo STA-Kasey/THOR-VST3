@@ -379,10 +379,10 @@ void ThorAudioProcessorEditor::resized()
         resizerCorner->setBounds (getWidth() - 28, getHeight() - 28, 28, 28);
 
     // 調音器螢幕框與 Preset 存讀取列
-    tunerToggleBtn.setBounds  (S (1030, 106, 42, 22));
-    tunerMuteBtn.setBounds    (S (1076, 106, 48, 22));
-    tunerNoteLabel.setBounds  (S (1128, 106, 54, 22));
-    tunerCentsLabel.setBounds (S (1032, 141, 152, 12));
+    tunerToggleBtn.setBounds  (S (1050, 111, 42, 22));
+    tunerMuteBtn.setBounds    (S (1096, 111, 48, 22));
+    tunerNoteLabel.setBounds  (S (1148, 111, 54, 22));
+    tunerCentsLabel.setBounds (S (1052, 141, 152, 12));
 
     presetBox.setBounds     (S (890, 212, 198, 28));
     prevPresetBtn.setBounds (S (1092, 212, 24, 28));
