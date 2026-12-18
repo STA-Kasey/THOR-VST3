@@ -300,12 +300,13 @@ void ThorAudioProcessorEditor::paint (juce::Graphics& g)
     const float sx = getWidth() / 1280.0f;
     const float sy = getHeight() / 853.0f;
 
-    // 左右分離式單聲道寬電平表（填入左右兩側空白凹槽：左槽 X:34~72，右槽 X:1208~1246）
-    drawLedMeter (g, { 34.0f * sx, 386.0f * sy, 17.0f * sx, 232.0f * sy }, processor.inputLevelL.load());
-    drawLedMeter (g, { 55.0f * sx, 386.0f * sy, 17.0f * sx, 232.0f * sy }, processor.inputLevelR.load());
+    // 左側 INPUT 空白凹槽（左 L 在左、右 R 在右，獨立雙條）
+    drawLedMeter (g, { 34.0f * sx, 386.0f * sy, 16.0f * sx, 232.0f * sy }, processor.inputLevelL.load());
+    drawLedMeter (g, { 54.0f * sx, 386.0f * sy, 16.0f * sx, 232.0f * sy }, processor.inputLevelR.load());
 
-    drawLedMeter (g, { 1208.0f * sx, 386.0f * sy, 17.0f * sx, 232.0f * sy }, processor.outputLevelL.load());
-    drawLedMeter (g, { 1229.0f * sx, 386.0f * sy, 17.0f * sx, 232.0f * sy }, processor.outputLevelR.load());
+    // 右側 OUTPUT 空白凹槽（左 L 在左、右 R 在右，獨立雙條）
+    drawLedMeter (g, { 1210.0f * sx, 386.0f * sy, 16.0f * sx, 232.0f * sy }, processor.outputLevelL.load());
+    drawLedMeter (g, { 1230.0f * sx, 386.0f * sy, 16.0f * sx, 232.0f * sy }, processor.outputLevelR.load());
 
     // 中央 GR 衰減表
     float grDb = processor.compGrDb.load();
@@ -319,7 +320,7 @@ void ThorAudioProcessorEditor::paint (juce::Graphics& g)
         g.fillRoundedRectangle (grBox.getX(), grBox.getY(), grBox.getWidth(), grBox.getHeight() * grNorm, 2.0f);
     }
 
-    // 調音器音分偏差條（收斂進紅色螢幕方框下半部）
+    // 調音器音分偏差條
     if (tunerToggleBtn.getToggleState())
     {
         juce::Rectangle<float> bar (1024.0f * sx, 134.0f * sy, 142.0f * sx, 8.0f * sy);
@@ -376,7 +377,7 @@ void ThorAudioProcessorEditor::resized()
     if (resizerCorner != nullptr)
         resizerCorner->setBounds (getWidth() - 28, getHeight() - 28, 28, 28);
 
-    // 調音器收斂進螢幕框 + 磁碟片與資料夾圖示靠右對齊
+    // 調音器與 Preset 列
     tunerToggleBtn.setBounds  (S (1022, 108, 42, 22));
     tunerMuteBtn.setBounds    (S (1067, 108, 48, 22));
     tunerNoteLabel.setBounds  (S (1118, 108, 50, 22));
@@ -388,73 +389,73 @@ void ThorAudioProcessorEditor::resized()
     savePresetBtn.setBounds (S (1166, 210, 42, 32));
     loadPresetBtn.setBounds (S (1216, 210, 42, 32));
 
-    // 左側 INPUT & NOISE GATE（中心對齊）
-    input.setBounds      (S (19, 306, 68, 68));
-    gateOn.setBounds     (S (72, 676, 16, 16));
-    gateThresh.setBounds (S (36, 742, 34, 34));
+    // 左右 INPUT / OUTPUT 與迷你 GATE / LIMITER（逐顆獨立座標）
+    input.setBounds      (S (19, 304, 66, 66));
+    gateOn.setBounds     (S (72, 675, 16, 16));
+    gateThresh.setBounds (S (35, 738, 34, 34));
 
-    // 右側 OUTPUT & LIMITER（中心對齊）
-    output.setBounds   (S (1193, 306, 68, 68));
-    limOn.setBounds    (S (1246, 676, 16, 16));
-    limCeil.setBounds  (S (1210, 742, 34, 34));
+    output.setBounds   (S (1195, 304, 66, 66));
+    limOn.setBounds    (S (1246, 675, 16, 16));
+    limCeil.setBounds  (S (1211, 738, 34, 34));
 
-    // 01 COMPRESSOR（開關居中 + 6顆旋鈕對齊）
-    compon.setBounds (S (292, 534, 86, 24));
-    ct.setBounds     (S (196, 348, 60, 60));
-    cr.setBounds     (S (305, 348, 60, 60));
-    ca.setBounds     (S (414, 348, 60, 60));
-    crel.setBounds   (S (196, 475, 60, 60));
-    cmix.setBounds   (S (305, 475, 60, 60));
-    co.setBounds     (S (414, 475, 60, 60));
+    // 01 COMPRESSOR（逐顆獨立座標）
+    compon.setBounds (S (292, 533, 86, 24));
+    ct.setBounds     (S (196, 346, 58, 58));
+    cr.setBounds     (S (306, 346, 58, 58));
+    ca.setBounds     (S (415, 346, 58, 58));
+    crel.setBounds   (S (196, 474, 58, 58));
+    cmix.setBounds   (S (306, 474, 58, 58));
+    co.setBounds     (S (415, 474, 58, 58));
 
-    // 02 PEDALS（三顆踏板旋鈕與雙燈珠對齊）
-    b1d.setBounds    (S (673, 366, 36, 36));
-    b1t.setBounds    (S (719, 366, 36, 36));
-    b1l.setBounds    (S (764, 366, 36, 36));
-    b1on.setBounds   (S (701, 526, 22, 22));
-    b1ring.setBounds (S (722, 470, 36, 36));
+    // 02 PEDALS（三顆踏板共 9 顆旋鈕 + 6 顆燈珠，逐顆獨立對齊）
+    b1d.setBounds    (S (672, 365, 35, 35));
+    b1t.setBounds    (S (718, 365, 35, 35));
+    b1l.setBounds    (S (763, 365, 35, 35));
+    b1on.setBounds   (S (700, 525, 22, 22));
+    b1ring.setBounds (S (721, 469, 36, 36));
 
-    b2d.setBounds    (S (832, 366, 36, 36));
-    b2t.setBounds    (S (877, 366, 36, 36));
-    b2l.setBounds    (S (923, 366, 36, 36));
-    b2on.setBounds   (S (859, 526, 22, 22));
-    b2ring.setBounds (S (880, 470, 36, 36));
+    b2d.setBounds    (S (831, 365, 35, 35));
+    b2t.setBounds    (S (876, 365, 35, 35));
+    b2l.setBounds    (S (922, 365, 35, 35));
+    b2on.setBounds   (S (858, 525, 22, 22));
+    b2ring.setBounds (S (879, 469, 36, 36));
 
-    b3d.setBounds    (S (990, 366, 36, 36));
-    b3t.setBounds    (S (1035, 366, 36, 36));
-    b3l.setBounds    (S (1081, 366, 36, 36));
-    b3on.setBounds   (S (1018, 526, 22, 22));
-    b3ring.setBounds (S (1038, 470, 36, 36));
+    b3d.setBounds    (S (989, 365, 35, 35));
+    b3t.setBounds    (S (1034, 365, 35, 35));
+    b3l.setBounds    (S (1080, 365, 35, 35));
+    b3on.setBounds   (S (1017, 525, 22, 22));
+    b3ring.setBounds (S (1037, 469, 36, 36));
 
-    // 03 888 AMPLIFIER 7顆大旋鈕 + 7顆 PRE EQ 小旋鈕
-    gain.setBounds      (S (396, 632, 56, 56));
-    low.setBounds       (S (469, 632, 56, 56));
-    mid.setBounds       (S (544, 632, 56, 56));
-    high.setBounds      (S (617, 632, 56, 56));
-    presence.setBounds  (S (692, 632, 56, 56));
-    resonance.setBounds (S (766, 632, 56, 56));
-    master.setBounds    (S (841, 632, 56, 56));
+    // 03 888 AMPLIFIER 7 顆主旋鈕（逐顆獨立圓心座標）
+    gain.setBounds      (S (398, 631, 55, 55));
+    low.setBounds       (S (471, 631, 55, 55));
+    mid.setBounds       (S (545, 631, 55, 55));
+    high.setBounds      (S (619, 631, 55, 55));
+    presence.setBounds  (S (693, 631, 55, 55));
+    resonance.setBounds (S (767, 631, 55, 55));
+    master.setBounds    (S (842, 631, 55, 55));
 
-    preHpf.setBounds      (S (467, 742, 36, 36));
-    preLpf.setBounds      (S (530, 742, 36, 36));
-    preBandGain.setBounds (S (594, 742, 36, 36));
-    preFreq.setBounds     (S (657, 742, 36, 36));
-    preQ.setBounds        (S (722, 742, 36, 36));
-    preMix.setBounds      (S (786, 742, 36, 36));
-    preVol.setBounds      (S (849, 742, 36, 36));
+    // 03 PRE EQ 7 顆小旋鈕（逐顆獨立圓心座標）
+    preHpf.setBounds      (S (468, 741, 35, 35));
+    preLpf.setBounds      (S (531, 741, 35, 35));
+    preBandGain.setBounds (S (595, 741, 35, 35));
+    preFreq.setBounds     (S (658, 741, 35, 35));
+    preQ.setBounds        (S (723, 741, 35, 35));
+    preMix.setBounds      (S (787, 741, 35, 35));
+    preVol.setBounds      (S (850, 741, 35, 35));
 
-    // 04 CABINET / IR + 5顆 POST EQ 小旋鈕
-    cabon.setBounds        (S (1026, 596, 44, 44));
+    // 04 CABINET / IR + 5 顆 POST EQ 小旋鈕（逐顆獨立圓心座標）
+    cabon.setBounds        (S (1026, 595, 44, 44));
     cabNameLabel.setBounds (S (956, 676, 134, 22));
     prevCabBtn.setBounds   (S (1092, 674, 22, 26));
     nextCabBtn.setBounds   (S (1116, 674, 22, 26));
     loadIrBtn.setBounds    (S (1140, 674, 26, 26));
 
-    postHpf.setBounds      (S (947, 742, 36, 36));
-    postLpf.setBounds      (S (1000, 742, 36, 36));
-    postPeak.setBounds     (S (1054, 742, 36, 36));
-    postFreq.setBounds     (S (1107, 742, 36, 36));
-    postQ.setBounds        (S (1160, 742, 36, 36));
+    postHpf.setBounds      (S (948, 741, 35, 35));
+    postLpf.setBounds      (S (1001, 741, 35, 35));
+    postPeak.setBounds     (S (1055, 741, 35, 35));
+    postFreq.setBounds     (S (1108, 741, 35, 35));
+    postQ.setBounds        (S (1161, 741, 35, 35));
 
     // 底部 BYPASS 自發光按鈕
     bypass.setBounds (S (1146, 804, 108, 30));
