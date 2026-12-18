@@ -118,7 +118,7 @@ ThorAudioProcessorEditor::ThorAudioProcessorEditor (ThorAudioProcessor& p)
     setupKnob (gateThresh, " dB", 0.0, -90.0, -60.0); attachSlider (gateThresh, "gatethresh");
     setupKnob (limCeil, " dB", 0.0, -12.0, -0.1);        attachSlider (limCeil, "limceil");
 
-    setupKnob (ct, " dB", -30.0, -60.0, 0.0);   attachSlider (ct, "compthreshold");
+    setupKnob (ct, " dB", 0.0, -60.0, -30.0);   attachSlider (ct, "compthreshold");
     setupKnob (cr, ":1", 6.5, 1.0, 12.0);       attachSlider (cr, "compratio");
     setupKnob (ca, " ms", 50.5, 1.0, 100.0);    attachSlider (ca, "compattack");
     setupKnob (crel, " ms", 255.0, 10.0, 500.0);attachSlider (crel, "comprelease");
