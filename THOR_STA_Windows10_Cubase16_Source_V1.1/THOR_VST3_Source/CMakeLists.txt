@@ -2,10 +2,7 @@ cmake_minimum_required(VERSION 3.22)
 project(THOR VERSION 1.0.0)
 
 include(FetchContent)
-FetchContent_Declare(juce
-    GIT_REPOSITORY https://github.com
-    GIT_TAG 8.0.6
-    GIT_SHALLOW TRUE)
+FetchContent_Declare(juce)
 FetchContent_MakeAvailable(juce)
 
 juce_add_plugin(THOR
