@@ -3,7 +3,7 @@ project(THOR VERSION 1.0.0)
 
 include(FetchContent)
 FetchContent_Declare(juce
-    GIT_REPOSITORY https://github.com/juce-framework/JUCE.git
+    GIT_REPOSITORY https://github.com
     GIT_TAG 8.0.6
     GIT_SHALLOW TRUE)
 FetchContent_MakeAvailable(juce)
@@ -22,6 +22,8 @@ juce_add_plugin(THOR
     EDITOR_WANTS_KEYBOARD_FOCUS FALSE
     COPY_PLUGIN_AFTER_BUILD FALSE
 )
+
+juce_generate_juce_header(THOR)
 
 target_sources(THOR PRIVATE
     Source/PluginProcessor.cpp
