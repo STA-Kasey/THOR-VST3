@@ -5,6 +5,12 @@ include(FetchContent)
 FetchContent_Declare(juce)
 FetchContent_MakeAvailable(juce)
 
+juce_add_binary_data(ThorAssets
+    SOURCES
+        Assets/THOR_STA_GUI_Concept_V2.png
+        Assets/5150_MesaV30.wav
+)
+
 juce_add_plugin(THOR
     COMPANY_NAME "Strong Tones Academy"
     BUNDLE_ID com.strongtonesacademy.thor
@@ -36,6 +42,7 @@ target_compile_definitions(THOR PUBLIC
     JUCE_VST3_CAN_REPLACE_VST2=0
 )
 target_link_libraries(THOR PRIVATE
+    ThorAssets
     juce::juce_audio_utils
     juce::juce_dsp
     juce::juce_audio_processors
