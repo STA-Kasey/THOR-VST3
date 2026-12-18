@@ -36,17 +36,17 @@ ThorAudioProcessor::APVTS::ParameterLayout ThorAudioProcessor::createParameterLa
     l.add(pBool("boost1on", "Green Scream On", false));
     l.add(pFloat("boost1drive", "Green Scream Drive", 0.0f, 10.0f, 5.0f));
     l.add(pFloat("boost1tone", "Green Scream Tone", 0.0f, 10.0f, 5.0f));
-    l.add(pFloat("boost1level", "Green Scream Level", 0.0f, 10.0f, 5.0f));
+    l.add(pFloat("boost1level", "Green Scream Level", 0.0f, 15.0f, 7.5f));
 
     l.add(pBool("boost2on", "Golden Drive On", false));
     l.add(pFloat("boost2drive", "Golden Drive Drive", 0.0f, 10.0f, 5.0f));
     l.add(pFloat("boost2tone", "Golden Drive Tone", 0.0f, 10.0f, 5.0f));
-    l.add(pFloat("boost2level", "Golden Drive Level", 0.0f, 10.0f, 5.0f));
+    l.add(pFloat("boost2level", "Golden Drive Level", 0.0f, 15.0f, 7.5f));
 
     l.add(pBool("boost3on", "Iron Boost On", false));
     l.add(pFloat("boost3drive", "Iron Boost Drive", 0.0f, 10.0f, 5.0f));
     l.add(pFloat("boost3tone", "Iron Boost Tone", 0.0f, 10.0f, 5.0f));
-    l.add(pFloat("boost3level", "Iron Boost Level", 0.0f, 10.0f, 5.0f));
+    l.add(pFloat("boost3level", "Iron Boost Level", 0.0f, 15.0f, 7.5f));
 
     // 03 Parametric Pre-EQ (7 Knobs: HPF, LPF, PEAK, FREQ, Q, MIX, LEVEL)
     l.add(pFloat("prehpf", "Pre-EQ HPF", 20.0f, 2000.0f, 100.0f, " Hz", 100.0f));
@@ -58,13 +58,13 @@ ThorAudioProcessor::APVTS::ParameterLayout ThorAudioProcessor::createParameterLa
     l.add(pFloat("prevol", "Pre-EQ Level", -60.0f, 60.0f, 0.0f, " dB"));
 
     // 04 888 Amplifier (7 Knobs: GAIN, LOW, MID, HIGH, PRESENCE, RESONANCE, MASTER)
-    l.add(pFloat("gain", "Amp Gain", 0.0f, 10.0f, 5.0f));
+    l.add(pFloat("gain", "Amp Gain", 0.0f, 15.0f, 7.5f));
     l.add(pFloat("low", "Low", 0.0f, 10.0f, 5.0f));
     l.add(pFloat("mid", "Mid", 0.0f, 10.0f, 5.0f));
     l.add(pFloat("high", "High", 0.0f, 10.0f, 5.0f));
     l.add(pFloat("presence", "Presence", 0.0f, 10.0f, 5.0f));
     l.add(pFloat("resonance", "Power Amp Resonance", 0.0f, 10.0f, 5.0f));
-    l.add(pFloat("master", "Power Amp Master", 0.0f, 10.0f, 5.0f));
+    l.add(pFloat("master", "Power Amp Master", 0.0f, 15.0f, 7.5f));
 
     // 05 Cabinet / IR + Parametric Post-EQ (5 Knobs: HPF, LPF, PEAK, FREQ, Q)
     l.add(pBool("cab", "Cabinet On", true));
