@@ -41,7 +41,6 @@ public:
     APVTS parameters;
     static APVTS::ParameterLayout createParameterLayout();
 
-    // Real-time Metering & Status Atomics
     std::atomic<float> inputLevelL { 0.0f }, inputLevelR { 0.0f };
     std::atomic<float> outputLevelL { 0.0f }, outputLevelR { 0.0f };
     std::atomic<float> compGrDb { 0.0f };
@@ -53,15 +52,21 @@ private:
     using Filter = juce::dsp::IIR::Filter<float>;
     using Coeffs = juce::dsp::IIR::Coefficients<float>;
 
+    // Pedal & Parametric Pre-EQ filters (HPF, LPF, Peak)
     Filter b1Hp[2], b1Mid[2], b1Lp[2];
     Filter b2Hp[2], b2Mid[2], b2Tone[2];
     Filter b3Hp[2], b3High[2];
-    Filter preEqHp[2], preEqPeak[2];
+    Filter preEqHp[2], preEqLp[2], preEqPeak[2];
 
+    // Inter-stage coupling & smoothing filters inside 888 Preamp (4x oversampled)
     Filter stage1Hp[2], stage3Lp[2];
+
+    // Amp Tone Stack & Power Amp Resonance
     Filter ampLow[2], ampMid[2], ampHigh[2], ampPres[2], ampResonance[2];
+
+    // Built-in Cab EQ, Mic Position & Parametric Post-EQ (HPF, LPF, Peak)
     Filter cabHp[2], cabRes[2], cabDip[2], cabLp[2], micFilter[2];
-    Filter postHp[2], postLp[2];
+    Filter postEqHp[2], postEqLp[2], postEqPeak[2];
 
     std::unique_ptr<juce::dsp::Oversampling<float>> oversampler;
     juce::dsp::Convolution defaultConvolution;
@@ -76,7 +81,6 @@ private:
     float gateGain[2] = { 1.0f, 1.0f };
     float limEnv[2] = { 1.0f, 1.0f };
 
-    // Tuner circular buffer (Autocorrelation pitch detector)
     static constexpr int tunerBufSize = 2048;
     float tunerBuf[tunerBufSize] = { 0.0f };
     int tunerWritePos = 0;
