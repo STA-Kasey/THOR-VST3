@@ -1,4 +1,4 @@
-name: Build THOR VST3 (Windows)
+name: Build THOR VST3 (Win + Mac)
 
 on:
   push:
@@ -8,7 +8,6 @@ on:
 jobs:
   build-windows:
     runs-on: windows-latest
-
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -20,7 +19,7 @@ jobs:
           ref: 8.0.6
           path: JUCE
 
-      - name: Find CMakeLists.txt and Build
+      - name: Configure and Build (Windows)
         shell: pwsh
         run: |
           $cmakeFile = Get-ChildItem -Recurse -Filter "CMakeLists.txt" | Where-Object { $_.FullName -notmatch "\\JUCE\\" } | Select-Object -First 1
@@ -29,8 +28,35 @@ jobs:
           cmake -S "$projectDir" -B build -A x64 -DFETCHCONTENT_SOURCE_DIR_JUCE="$juceDir"
           cmake --build build --config Release --parallel
 
-      - name: Upload VST3 Artifact
+      - name: Upload Windows VST3
         uses: actions/upload-artifact@v4
         with:
           name: THOR-VST3-Windows-x64
+          path: build/THOR_artefacts/Release/VST3/
+
+  build-macos:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download JUCE 8.0.6
+        uses: actions/checkout@v4
+        with:
+          repository: juce-framework/JUCE
+          ref: 8.0.6
+          path: JUCE
+
+      - name: Configure and Build (macOS Universal)
+        run: |
+          CMAKE_FILE=$(find . -name "CMakeLists.txt" -not -path "./JUCE/*" | head -n 1)
+          PROJECT_DIR=$(dirname "$CMAKE_FILE")
+          JUCE_DIR="$(pwd)/JUCE"
+          cmake -S "$PROJECT_DIR" -B build -G Xcode -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64" -DFETCHCONTENT_SOURCE_DIR_JUCE="$JUCE_DIR"
+          cmake --build build --config Release --parallel
+
+      - name: Upload macOS VST3
+        uses: actions/upload-artifact@v4
+        with:
+          name: THOR-VST3-macOS-Universal
           path: build/THOR_artefacts/Release/VST3/
