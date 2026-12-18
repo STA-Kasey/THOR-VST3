@@ -234,7 +234,9 @@ void ThorAudioProcessorEditor::setupKnob (juce::Slider& s, const juce::String& s
     s.setDoubleClickReturnValue (true, defaultVal);
     allKnobs.push_back ({ &s, suffix });
     addAndMakeVisible (s);
+    s.toFront (false);
 }
+
 
 
 void ThorAudioProcessorEditor::attachSlider (juce::Slider& s, const char* id)
