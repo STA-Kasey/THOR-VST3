@@ -225,14 +225,17 @@ ThorAudioProcessorEditor::~ThorAudioProcessorEditor()
     setLookAndFeel (nullptr);
 }
 
-void ThorAudioProcessorEditor::setupKnob (juce::Slider& s, const juce::String& suffix, double defaultVal, double, double)
+void ThorAudioProcessorEditor::setupKnob (juce::Slider& s, const juce::String& suffix, double defaultVal, double lo, double hi)
 {
     s.setSliderStyle (juce::Slider::RotaryHorizontalVerticalDrag);
     s.setTextBoxStyle (juce::Slider::NoTextBox, false, 0, 0);
+    s.setRange (lo, hi, 0.01);
+    s.setValue (defaultVal, juce::dontSendNotification);
     s.setDoubleClickReturnValue (true, defaultVal);
     allKnobs.push_back ({ &s, suffix });
     addAndMakeVisible (s);
 }
+
 
 void ThorAudioProcessorEditor::attachSlider (juce::Slider& s, const char* id)
 { sliderAttachments.push_back (std::make_unique<SliderAttachment> (processor.parameters, id, s)); }
