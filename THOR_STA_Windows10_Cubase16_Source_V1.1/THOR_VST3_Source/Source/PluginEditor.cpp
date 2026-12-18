@@ -162,6 +162,9 @@ ThorAudioProcessorEditor::ThorAudioProcessorEditor (ThorAudioProcessor& p)
 
     prevCabBtn.setButtonText (juce::CharPointer_UTF8 ("\xe2\x97\x80"));
     nextCabBtn.setButtonText (juce::CharPointer_UTF8 ("\xe2\x96\xb6"));
+    prevPresetBtn.setButtonText (juce::CharPointer_UTF8 ("\xe2\x97\x80")); // ◀
+    nextPresetBtn.setButtonText (juce::CharPointer_UTF8 ("\xe2\x96\xb6")); // ▶
+
     for (auto* btn : { &prevCabBtn, &nextCabBtn, &loadIrBtn })
     {
         btn->setColour (juce::TextButton::buttonColourId, juce::Colour (0xff0b1824));
@@ -365,11 +368,11 @@ void ThorAudioProcessorEditor::resized()
     tunerNoteLabel.setBounds  (S (1110, 102, 54, 26));
     tunerCentsLabel.setBounds (S (1166, 102, 86, 26));
 
-    presetBox.setBounds     (S (892, 214, 218, 28));
-    prevPresetBtn.setBounds (S (1112, 214, 18, 28));
-    nextPresetBtn.setBounds (S (1130, 214, 18, 28));
-    savePresetBtn.setBounds (S (1148, 214, 28, 28));
-    loadPresetBtn.setBounds (S (1178, 214, 28, 28));
+    presetBox.setBounds     (S (892, 250, 206, 28));
+    prevPresetBtn.setBounds (S (1100, 250, 22, 28));
+    nextPresetBtn.setBounds (S (1124, 250, 22, 28));
+    savePresetBtn.setBounds (S (1148, 250, 28, 28));
+    loadPresetBtn.setBounds (S (1178, 250, 28, 28));
 
     // Left INPUT & NOISE GATE (LED centered inside pre-drawn dark circle at X:77, Y:669)
     input.setBounds      (S (18, 290, 72, 72));
