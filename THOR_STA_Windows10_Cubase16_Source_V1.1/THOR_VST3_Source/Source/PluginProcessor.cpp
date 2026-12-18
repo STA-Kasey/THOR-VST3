@@ -499,12 +499,15 @@ void ThorAudioProcessor::getStateInformation (juce::MemoryBlock& dest)
 
 void ThorAudioProcessor::setStateInformation (const void* data, int size)
 {
-    std::unique_ptr<juce::XmlElement> xml (getXmlFromBinary (data, size));
-    if (xml && xml->hasTagName (parameters.state.getType()))
+    if (auto xml = getXmlFromBinary (data, size))
     {
-parameters.replaceState (juce::ValueTree::fromXml (*xml));
-juce::String savedPath = xml->getStringAttribute ("customIRPath");
-if (savedPath.isNotEmpty()) loadCustomIR (juce::File (savedPath));
+        if (xml->hasTagName (parameters.state.getType()))
+        {
+            parameters.replaceState (juce::ValueTree::fromXml (*xml));
+            juce::String savedPath = xml->getStringAttribute ("customIRPath");
+            if (savedPath.isNotEmpty()) loadCustomIR (juce::File (savedPath));
+        }
+    }
 }
-}
+
 juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter() { return new ThorAudioProcessor(); }
