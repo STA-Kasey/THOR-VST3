@@ -306,12 +306,12 @@ void ThorAudioProcessorEditor::paint (juce::Graphics& g)
     const float sy = getHeight() / 853.0f;
 
     // 左側 INPUT 空白凹槽（左 L 在左、右 R 在右，獨立雙條）
-    drawLedMeter (g, { 29.0f * sx, 376.0f * sy, 19.0f * sx, 256.0f * sy }, processor.inputLevelL.load());
-    drawLedMeter (g, { 51.0f * sx, 376.0f * sy, 19.0f * sx, 256.0f * sy }, processor.inputLevelR.load());
+    drawLedMeter (g, { 33.0f * sx, 376.0f * sy, 19.0f * sx, 220.0f * sy }, processor.inputLevelL.load());
+    drawLedMeter (g, { 67.0f * sx, 376.0f * sy, 19.0f * sx, 220.0f * sy }, processor.inputLevelR.load());
 
     // 右側 OUTPUT 空白凹槽（左 L 在左、右 R 在右，獨立雙條）
-    drawLedMeter (g, { 1206.0f * sx, 376.0f * sy, 19.0f * sx, 256.0f * sy }, processor.outputLevelL.load());
-    drawLedMeter (g, { 1229.0f * sx, 376.0f * sy, 19.0f * sx, 256.0f * sy }, processor.outputLevelR.load());
+    drawLedMeter (g, { 1190.0f * sx, 376.0f * sy, 19.0f * sx, 220.0f * sy }, processor.outputLevelL.load());
+    drawLedMeter (g, { 1225.0f * sx, 376.0f * sy, 19.0f * sx, 220.0f * sy }, processor.outputLevelR.load());
 
     // 中央 GR 衰減表
     float grDb = processor.compGrDb.load();
