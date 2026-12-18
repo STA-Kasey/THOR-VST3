@@ -256,9 +256,12 @@ void ThorAudioProcessor::updateFilters()
     if (currentSampleRate <= 0) return;
     double osRate = currentSampleRate * 4.0;
 
-    float b1ToneFreq = 1500.0f + get("boost1tone") * 420.0f;
-    float b2ToneDb   = (get("boost2tone") - 5.0f) * 3.2f;
-    float b3BiteDb   = 5.0f + get("boost3tone") * 1.3f;
+    float b1ToneFreq = 700.0f + get("boost1tone") * 680.0f;
+    float b2ToneDb   = (get("boost2tone") - 5.0f) * 4.8f;
+    float b3BiteDb   = 2.0f + get("boost3tone") * 2.2f;
+    //float b1ToneFreq = 1500.0f + get("boost1tone") * 420.0f;
+    //float b2ToneDb   = (get("boost2tone") - 5.0f) * 3.2f;
+    //float b3BiteDb   = 5.0f + get("boost3tone") * 1.3f;
 
     // 7-Knob Parametric Pre-EQ (HPF, LPF, PEAK, FREQ, Q)
     float preHpFreq   = juce::jlimit (20.0f, 2000.0f, get("prehpf"));
@@ -288,13 +291,13 @@ void ThorAudioProcessor::updateFilters()
     {
         // TS808 Silicon Diode Clipping EQ (720Hz +13dB Mid Hump)
         b1Hp[c].coefficients  = Coeffs::makeHighPass (currentSampleRate, 175.0f, 0.9f);
-        b1Mid[c].coefficients = Coeffs::makePeakFilter (currentSampleRate, 720.0f, 1.4f, juce::Decibels::decibelsToGain(13.0f));
+        b1Mid[c].coefficients = Coeffs::makePeakFilter (currentSampleRate, 850.0f, 1.4f, juce::Decibels::decibelsToGain(13.0f));
         b1Lp[c].coefficients  = Coeffs::makeLowPass (currentSampleRate, b1ToneFreq, 0.707f);
 
         // Klon Centaur Charge-Pump + Germanium Diode EQ (1.1kHz +12dB Glass Bite)
         b2Hp[c].coefficients   = Coeffs::makeHighPass (currentSampleRate, 125.0f, 0.8f);
         b2Mid[c].coefficients  = Coeffs::makePeakFilter (currentSampleRate, 1100.0f, 1.3f, juce::Decibels::decibelsToGain(12.0f));
-        b2Tone[c].coefficients = Coeffs::makeHighShelf (currentSampleRate, 1900.0f, 0.75f, juce::Decibels::decibelsToGain(b2ToneDb));
+        b2Tone[c].coefficients = Coeffs::makeHighShelf (currentSampleRate, 1900.0f, 1.0f, juce::Decibels::decibelsToGain(b2ToneDb));
 
         // Fortin Grind / TC Bipolar Transistor Boost (280Hz Tight Cut + 2.4kHz Chainsaw +15dB)
         b3Hp[c].coefficients   = Coeffs::makeHighPass (currentSampleRate, 280.0f, 1.1f);
