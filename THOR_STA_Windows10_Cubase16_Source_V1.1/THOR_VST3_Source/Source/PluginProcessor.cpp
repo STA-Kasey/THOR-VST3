@@ -8,6 +8,7 @@ static std::unique_ptr<juce::AudioParameterFloat> pFloat (const char* id, const 
     return std::make_unique<juce::AudioParameterFloat>(juce::ParameterID{id, 1}, name, range, def, unit);
 }
 
+
 static std::unique_ptr<juce::AudioParameterBool> pBool (const char* id, const char* name, bool def)
 { return std::make_unique<juce::AudioParameterBool>(juce::ParameterID{id, 1}, name, def); }
 
