@@ -48,7 +48,7 @@ public:
         auto bounds = b.getLocalBounds().toFloat();
         bool on = b.getToggleState();
 
-        // Wide button (Compressor rectangular slot under title)
+        // Rectangular button for Compressor slot
         if (bounds.getWidth() > 45.0f)
         {
             auto r = bounds.reduced (1.5f);
@@ -62,7 +62,7 @@ public:
             return;
         }
 
-        // Circular LED indicator centered inside target metal ring / hole
+        // Circular LED indicator for pedals, gate, limiter, cab, bypass
         float ledSize = juce::jmin (bounds.getWidth(), bounds.getHeight()) * 0.65f;
         float cx = bounds.getCentreX();
         float cy = bounds.getCentreY();
@@ -83,6 +83,31 @@ public:
             g.setColour (juce::Colour (0xff2b3e50));
             g.drawEllipse (cx - ledSize * 0.5f, cy - ledSize * 0.5f, ledSize, ledSize, 1.1f);
         }
+    }
+
+    void drawButtonText (juce::Graphics& g, juce::TextButton& b, bool, bool) override
+    {
+        auto bounds = b.getLocalBounds().toFloat();
+        g.setColour (b.findColour (juce::TextButton::textColourOffId));
+
+        if (b.getName() == "SAVE_ICON")
+        {
+            auto r = bounds.withSizeKeepingCentre (18.0f, 18.0f);
+            g.drawRoundedRectangle (r, 2.0f, 1.6f);
+            g.fillRect (r.getX() + 4.0f, r.getY() + 1.0f, 9.0f, 5.5f);
+            g.drawRect (r.getX() + 3.5f, r.getBottom() - 7.5f, 11.0f, 6.5f, 1.3f);
+            return;
+        }
+        if (b.getName() == "LOAD_ICON")
+        {
+            auto r = bounds.withSizeKeepingCentre (20.0f, 16.0f);
+            g.fillRoundedRectangle (r.getX(), r.getY(), 8.0f, 3.5f, 1.0f);
+            g.drawRoundedRectangle (r.withTrimmedTop (2.0f), 2.0f, 1.6f);
+            return;
+        }
+
+        g.setFont (juce::jmin (13.0f, bounds.getHeight() * 0.58f));
+        g.drawFittedText (b.getButtonText(), b.getLocalBounds().reduced (2, 0), juce::Justification::centred, 1);
     }
 };
 
@@ -107,7 +132,7 @@ private:
     juce::ComponentBoundsConstrainer resizeConstrainer;
     std::unique_ptr<juce::ResizableCornerComponent> resizerCorner;
 
-    juce::TextButton tunerToggleBtn { "TUNER" }, tunerMuteBtn { "MUTE" };
+    juce::TextButton tunerToggleBtn { "ON" }, tunerMuteBtn { "MUTE" };
     juce::Label tunerNoteLabel, tunerCentsLabel;
     float currentCentsOffset = 0.0f;
     bool hasValidPitch = false;
@@ -126,6 +151,7 @@ private:
     juce::Slider postHpf, postLpf, postPeak, postFreq, postQ;
 
     juce::ToggleButton gateOn, limOn, b1on, b2on, b3on, compon, cabon, bypass;
+    juce::ToggleButton b1ring, b2ring, b3ring;
     juce::TextButton prevCabBtn { "<" }, nextCabBtn { ">" }, loadIrBtn { "IR" };
     juce::Label cabNameLabel;
 
