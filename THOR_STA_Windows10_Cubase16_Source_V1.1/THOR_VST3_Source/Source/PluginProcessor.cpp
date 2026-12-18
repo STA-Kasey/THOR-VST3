@@ -8,7 +8,6 @@ static std::unique_ptr<juce::AudioParameterFloat> pFloat (const char* id, const 
     return std::make_unique<juce::AudioParameterFloat>(juce::ParameterID{id, 1}, name, range, def, unit);
 }
 
-
 static std::unique_ptr<juce::AudioParameterBool> pBool (const char* id, const char* name, bool def)
 { return std::make_unique<juce::AudioParameterBool>(juce::ParameterID{id, 1}, name, def); }
 
@@ -19,19 +18,19 @@ ThorAudioProcessor::APVTS::ParameterLayout ThorAudioProcessor::createParameterLa
     l.add(pFloat("input", "Input", -24.0f, 24.0f, 0.0f, " dB"));
     l.add(pFloat("output", "Output (Clean)", -24.0f, 24.0f, 0.0f, " dB"));
     l.add(pBool("gateon", "Noise Gate On", true));
-    l.add(pFloat("gatethresh", "Gate Threshold", -90.0f, -20.0f, -55.0f, " dB"));
-
+    l.add (pFloat ("gatethresh", "Gate Threshold", -90.0f, -20.0f, -55.0f, " dB"));
+    l.add (pFloat ("limceil",    "Limiter Ceiling", -6.0f, 0.0f, -3.0f, " dB"));
     l.add(pBool("tuneron", "Tuner On", false));
     l.add(pBool("tunermute", "Tuner Mute", false));
 
     // 01 Compressor (Left Module: Threshold, Ratio, Attack, Release, Mix, Output)
     l.add(pBool("compon", "Compressor On", false));
-    l.add(pFloat("compthreshold", "Compressor Threshold", -60.0f, 0.0f, -30.0f, " dB"));
-    l.add(pFloat("compratio", "Compressor Ratio", 1.0f, 12.0f, 6.5f, ":1"));
-    l.add(pFloat("compattack", "Compressor Attack", 1.0f, 100.0f, 50.5f, " ms"));
-    l.add(pFloat("comprelease", "Compressor Release", 10.0f, 500.0f, 255.0f, " ms"));
-    l.add(pFloat("compmix", "Compressor Mix", 0.0f, 100.0f, 50.0f, " %"));
-    l.add(pFloat("compout", "Compressor Output", -12.0f, 12.0f, 0.0f, " dB"));
+    l.add(pFloat ("compthreshold","Comp Threshold", -60.0f, 0.0f, -30.0f, " dB"));
+     l.add (pFloat ("compratio","Comp Ratio", 1.0f, 12.0f, 6.5f, ":1"));
+    l.add (pFloat ("compattack",    "Comp Attack", 1.0f, 100.0f, 50.5f, " ms"));
+    l.add (pFloat ("comprelease",   "Comp Release", 10.0f, 500.0f, 255.0f, " ms"));
+    l.add (pFloat ("compmix",       "Comp Mix", 0.0f, 100.0f, 50.0f, " %"));
+    l.add (pFloat ("compout",       "Comp Output", -12.0f, 12.0f, 0.0f, " dB"));
 
     // 02 Boost Pedals (Right Module: Green Scream, Golden Drive, Iron Boost)
     l.add(pBool("boost1on", "Green Scream On", false));
