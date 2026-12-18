@@ -19,7 +19,7 @@ jobs:
           $cmakeFile = Get-ChildItem -Recurse -Filter "CMakeLists.txt" | Select-Object -First 1
           $projectDir = $cmakeFile.DirectoryName
           Write-Host "Found project at: $projectDir"
-          cmake -S "$projectDir" -B build -G "Visual Studio 17 2022" -A x64
+          cmake -S "$projectDir" -B build -A x64
           cmake --build build --config Release --parallel
 
       - name: Upload VST3 Artifact
