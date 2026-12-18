@@ -13,21 +13,18 @@ public:
         auto centre = bounds.getCentre();
         auto angle = rotaryStartAngle + sliderPos * (rotaryEndAngle - rotaryStartAngle);
 
-        // 1. Solid dark metallic knob body (covers static background knob completely)
         auto knobR = radius * 0.84f;
         juce::ColourGradient bodyGrad (juce::Colour (0xff2b3846), centre.x - knobR * 0.5f, centre.y - knobR * 0.5f,
                                        juce::Colour (0xff0b1118), centre.x + knobR * 0.6f, centre.y + knobR * 0.6f, true);
         g.setGradientFill (bodyGrad);
         g.fillEllipse (centre.x - knobR, centre.y - knobR, knobR * 2.0f, knobR * 2.0f);
 
-        // Inner metallic cap
         auto innerR = knobR * 0.72f;
         g.setColour (juce::Colour (0xff16202b));
         g.fillEllipse (centre.x - innerR, centre.y - innerR, innerR * 2.0f, innerR * 2.0f);
         g.setColour (juce::Colour (0xff3c5268));
         g.drawEllipse (centre.x - innerR, centre.y - innerR, innerR * 2.0f, innerR * 2.0f, 1.0f);
 
-        // 2. Background track ring & active glowing cyan arc
         auto arcR = radius * 0.92f;
         juce::Path bgArc;
         bgArc.addCentredArc (centre.x, centre.y, arcR, arcR, 0.0f, rotaryStartAngle, rotaryEndAngle, true);
@@ -39,7 +36,6 @@ public:
         g.setColour (juce::Colour (0xff43d7ff));
         g.strokePath (activeArc, juce::PathStrokeType (2.4f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
 
-        // 3. Rotating indicator line on the knob cap
         juce::Path pointer;
         pointer.startNewSubPath (centre.getPointOnCircumference (knobR * 0.22f, angle));
         pointer.lineTo (centre.getPointOnCircumference (knobR * 0.88f, angle));
@@ -49,13 +45,29 @@ public:
 
     void drawToggleButton (juce::Graphics& g, juce::ToggleButton& b, bool, bool) override
     {
-        auto bounds = b.getLocalBounds().toFloat().reduced (2.0f);
-        if (b.getToggleState())
+        auto bounds = b.getLocalBounds().toFloat();
+        bool on = b.getToggleState();
+
+        // Draw realistic circular LED indicator (no square box!)
+        float ledSize = juce::jmin (14.0f, juce::jmin (bounds.getWidth(), bounds.getHeight()) * 0.45f);
+        float cx = bounds.getCentreX();
+        float cy = (bounds.getHeight() > 45.0f) ? (bounds.getY() + bounds.getHeight() * 0.36f) : bounds.getCentreY();
+
+        if (on)
         {
-            g.setColour (juce::Colour (0xff43d7ff).withAlpha (0.28f));
-            g.fillRoundedRectangle (bounds, 6.0f);
-            g.setColour (juce::Colour (0xff43d7ff));
-            g.drawRoundedRectangle (bounds, 6.0f, 1.8f);
+            g.setColour (juce::Colour (0xff43d7ff).withAlpha (0.35f));
+            g.fillEllipse (cx - ledSize * 1.1f, cy - ledSize * 1.1f, ledSize * 2.2f, ledSize * 2.2f);
+            g.setColour (juce::Colour (0xff7ef0ff));
+            g.fillEllipse (cx - ledSize * 0.5f, cy - ledSize * 0.5f, ledSize, ledSize);
+            g.setColour (juce::Colours::white);
+            g.fillEllipse (cx - ledSize * 0.2f, cy - ledSize * 0.2f, ledSize * 0.4f, ledSize * 0.4f);
+        }
+        else
+        {
+            g.setColour (juce::Colour (0xff0a131c));
+            g.fillEllipse (cx - ledSize * 0.5f, cy - ledSize * 0.5f, ledSize, ledSize);
+            g.setColour (juce::Colour (0xff2b3e50));
+            g.drawEllipse (cx - ledSize * 0.5f, cy - ledSize * 0.5f, ledSize, ledSize, 1.2f);
         }
     }
 
@@ -96,27 +108,35 @@ private:
     juce::ComponentBoundsConstrainer resizeConstrainer;
     std::unique_ptr<juce::ResizableCornerComponent> resizerCorner;
 
+    // Top Tuner & Preset Bar
+    juce::TextButton tunerToggleBtn { "TUNER" }, tunerMuteBtn { "MUTE" };
+    juce::Label tunerNoteLabel, tunerCentsLabel;
+    float currentCentsOffset = 0.0f;
+    bool hasValidPitch = false;
+
     juce::ComboBox presetBox;
     juce::TextButton prevPresetBtn { "<" }, nextPresetBtn { ">" }, savePresetBtn { "" }, loadPresetBtn { "" };
 
+    // Knobs
     juce::Slider input, output;
     juce::Slider gateThresh, limCeil;
     juce::Slider b1d, b1t, b1l, b2d, b2t, b2l, b3d, b3t, b3l;
     juce::Slider preHpf, preFreq, preBandGain, preQ, preVol, preMix;
     juce::Slider ct, cr, ca, crel, cmix, co;
     juce::Slider gain, low, mid, high, presence, master, resonance;
-    juce::Slider micPos;
+    juce::Slider micPos, postHpf, postLpf;
 
+    // Toggles & Labels
     juce::ToggleButton gateOn, limOn, b1on, b2on, b3on, compon, cabon, bypass;
     juce::TextButton prevCabBtn { "<" }, nextCabBtn { ">" }, loadIrBtn { "IR" };
-    juce::Label cabNameLabel, gateLabel, limLabel, resLabel;
+    juce::Label cabNameLabel, gateLabel, limLabel, resLabel, postHpfLbl, postLpfLbl;
     juce::Label preHpfLbl, preFreqLbl, preGainLbl, preQLbl, preVolLbl, preMixLbl;
 
     std::unique_ptr<juce::FileChooser> fileChooser;
     std::vector<std::unique_ptr<SliderAttachment>> sliderAttachments;
     std::vector<std::unique_ptr<ButtonAttachment>> buttonAttachments;
 
-    void setupKnob (juce::Slider&, const juce::String& suffix, bool showTextBox);
+    void setupKnob (juce::Slider&, const juce::String& suffix, bool showTextBox, double defaultVal);
     void attachSlider (juce::Slider&, const char*);
     void attachButton (juce::ToggleButton&, const char*);
     void drawLedMeter (juce::Graphics& g, juce::Rectangle<float> area, float level);
