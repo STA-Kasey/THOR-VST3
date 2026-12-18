@@ -18,9 +18,9 @@ ThorAudioProcessorEditor::ThorAudioProcessorEditor (ThorAudioProcessor& p)
     // Top Preset Bar
     presetBox.addItemList (processor.getFactoryPresetNames(), 1);
     presetBox.setSelectedId (1, juce::dontSendNotification);
-    presetBox.setColour (juce::ComboBox::backgroundColourId, juce::Colour (0xff09131d).withAlpha (0.95f));
+    presetBox.setColour (juce::ComboBox::backgroundColourId, juce::Colour (0xff071018));
     presetBox.setColour (juce::ComboBox::textColourId, juce::Colours::white);
-    presetBox.setColour (juce::ComboBox::outlineColourId, juce::Colours::transparentBlack);
+    presetBox.setColour (juce::ComboBox::outlineColourId, juce::Colour (0xff234b63));
     presetBox.onChange = [this]
     {
         int idx = presetBox.getSelectedId() - 1;
@@ -38,14 +38,12 @@ ThorAudioProcessorEditor::ThorAudioProcessorEditor (ThorAudioProcessor& p)
     prevPresetBtn.onClick = [this]
     {
         int cur = presetBox.getSelectedId();
-        int next = (cur <= 1) ? 6 : cur - 1;
-        presetBox.setSelectedId (next, juce::sendNotification);
+        presetBox.setSelectedId ((cur <= 1) ? 6 : cur - 1, juce::sendNotification);
     };
     nextPresetBtn.onClick = [this]
     {
         int cur = presetBox.getSelectedId();
-        int next = (cur >= 6) ? 1 : cur + 1;
-        presetBox.setSelectedId (next, juce::sendNotification);
+        presetBox.setSelectedId ((cur >= 6) ? 1 : cur + 1, juce::sendNotification);
     };
     savePresetBtn.onClick = [this]
     {
@@ -78,10 +76,10 @@ ThorAudioProcessorEditor::ThorAudioProcessorEditor (ThorAudioProcessor& p)
     };
 
     // Input, Output, Noise Gate & Output Limiter
-    setupKnob (input, " dB", true);       attachSlider (input, "input");
-    setupKnob (output, " dB", true);      attachSlider (output, "output");
-    setupKnob (gateThresh, " dB", true);  attachSlider (gateThresh, "gatethresh");
-    setupKnob (limCeil, " dB", true);     attachSlider (limCeil, "limceil");
+    setupKnob (input, " dB", false);       attachSlider (input, "input");
+    setupKnob (output, " dB", false);      attachSlider (output, "output");
+    setupKnob (gateThresh, " dB", true);   attachSlider (gateThresh, "gatethresh");
+    setupKnob (limCeil, " dB", true);      attachSlider (limCeil, "limceil");
 
     auto makeMiniLabel = [this] (juce::Label& l, const juce::String& txt)
     {
@@ -93,9 +91,9 @@ ThorAudioProcessorEditor::ThorAudioProcessorEditor (ThorAudioProcessor& p)
     };
     makeMiniLabel (gateLabel, "NOISE GATE");
     makeMiniLabel (limLabel, "OUT LIMITER");
-    makeMiniLabel (preEqLabel, "PRE-EQ : TIGHT / MID / VOL");
+    makeMiniLabel (preEqLabel, "PRE-EQ (TIGHT / MID / VOL) + RES");
 
-    // 01 Boost Pedals Knobs
+    // 01 Boost Pedals Knobs (No text box - uses BG graphics)
     setupKnob (b1d, "", false); attachSlider (b1d, "boost1drive");
     setupKnob (b1t, "", false); attachSlider (b1t, "boost1tone");
     setupKnob (b1l, "", false); attachSlider (b1l, "boost1level");
@@ -105,36 +103,31 @@ ThorAudioProcessorEditor::ThorAudioProcessorEditor (ThorAudioProcessor& p)
     setupKnob (b3d, "", false); attachSlider (b3d, "boost3drive");
     setupKnob (b3t, "", false); attachSlider (b3t, "boost3tone");
     setupKnob (b3l, "", false); attachSlider (b3l, "boost3level");
-    // Pre-Amp EQ Knobs
+
+    // Pre-Amp EQ & Power Amp Resonance Knobs (Left Grille Panel)
     setupKnob (preTight, " Hz", true); attachSlider (preTight, "pretight");
     setupKnob (preMid, " dB", true);   attachSlider (preMid, "premid");
     setupKnob (preGain, " dB", true);  attachSlider (preGain, "pregain");
+    setupKnob (resonance, "", true);   attachSlider (resonance, "resonance");
 
-    // 02 Compressor Knobs
-    setupKnob (ct, " dB", true);   attachSlider (ct, "compthreshold");
-    setupKnob (cr, ":1", true);    attachSlider (cr, "compratio");
-    setupKnob (ca, " ms", true);   attachSlider (ca, "compattack");
-    setupKnob (crel, " ms", true); attachSlider (crel, "comprelease");
-    setupKnob (cmix, " %", true);  attachSlider (cmix, "compmix");
-    setupKnob (co, " dB", true);   attachSlider (co, "compout");
+    // 02 Compressor Knobs (No text box - aligns cleanly on BG knobs)
+    setupKnob (ct, " dB", false);   attachSlider (ct, "compthreshold");
+    setupKnob (cr, ":1", false);    attachSlider (cr, "compratio");
+    setupKnob (ca, " ms", false);   attachSlider (ca, "compattack");
+    setupKnob (crel, " ms", false); attachSlider (crel, "comprelease");
+    setupKnob (cmix, " %", false);  attachSlider (cmix, "compmix");
+    setupKnob (co, " dB", false);   attachSlider (co, "compout");
 
-    // 03 888 Amplifier Knobs (Includes Resonance)
-    setupKnob (gain, "", true);      attachSlider (gain, "gain");
-    setupKnob (low, "", true);       attachSlider (low, "low");
-    setupKnob (mid, "", true);       attachSlider (mid, "mid");
-    setupKnob (high, "", true);      attachSlider (high, "high");
-    setupKnob (presence, "", true);  attachSlider (presence, "presence");
-    setupKnob (master, "", true);    attachSlider (master, "master");
-    setupKnob (resonance, "", true); attachSlider (resonance, "resonance");
-
-    // 04 Cabinet Mic Position Slider
+    // 03 888 Amplifier 6 Main Knobs (Aligns 1:1 with BG knobs)
+    setupKnob (gain, "", false);      attachSlider (gain, "gain");
+    setupKnob (low, "", false);       attachSlider (low, "low");
+    setupKnob (mid, "", false);       attachSlider (mid, "mid");
+    setupKnob (high, "", false);      attachSlider (high, "high");
+    setupKnob (presence, "", false);  attachSlider (presence, "presence");
+    setupKnob (master, "", false);    attachSlider (master, "master");
+    // 04 Cabinet Mic Position Slider (No duplicate text box)
     micPos.setSliderStyle (juce::Slider::LinearHorizontal);
-    micPos.setTextBoxStyle (juce::Slider::TextBoxRight, false, 44, 18);
-    micPos.setTextValueSuffix (" %");
-    micPos.setNumDecimalPlacesToDisplay (0);
-    micPos.setColour (juce::Slider::textBoxTextColourId, juce::Colours::white);
-    micPos.setColour (juce::Slider::textBoxBackgroundColourId, juce::Colours::transparentBlack);
-    micPos.setColour (juce::Slider::textBoxOutlineColourId, juce::Colours::transparentBlack);
+    micPos.setTextBoxStyle (juce::Slider::NoTextBox, false, 0, 0);
     addAndMakeVisible (micPos);
     attachSlider (micPos, "micpos");
 
@@ -153,7 +146,7 @@ ThorAudioProcessorEditor::ThorAudioProcessorEditor (ThorAudioProcessor& p)
     // Cabinet Selector & External IR Loader
     for (auto* btn : { &prevCabBtn, &nextCabBtn, &loadIrBtn })
     {
-        btn->setColour (juce::TextButton::buttonColourId, juce::Colours::black.withAlpha (0.45f));
+        btn->setColour (juce::TextButton::buttonColourId, juce::Colours::black.withAlpha (0.55f));
         btn->setColour (juce::TextButton::textColourOffId, juce::Colour (0xff43d7ff));
         addAndMakeVisible (btn);
     }
@@ -186,7 +179,7 @@ ThorAudioProcessorEditor::ThorAudioProcessorEditor (ThorAudioProcessor& p)
 
     cabNameLabel.setJustificationType (juce::Justification::centredLeft);
     cabNameLabel.setColour (juce::Label::textColourId, juce::Colours::white);
-    cabNameLabel.setColour (juce::Label::backgroundColourId, juce::Colour (0xff0a131c).withAlpha (0.94f));
+    cabNameLabel.setColour (juce::Label::backgroundColourId, juce::Colour (0xff071018));
     cabNameLabel.setFont (juce::Font (13.0f, juce::Font::bold));
     addAndMakeVisible (cabNameLabel);
 
@@ -198,6 +191,7 @@ ThorAudioProcessorEditor::~ThorAudioProcessorEditor()
     stopTimer();
     setLookAndFeel (nullptr);
 }
+
 void ThorAudioProcessorEditor::setupKnob (juce::Slider& s, const juce::String& suffix, bool showTextBox)
 {
     s.setSliderStyle (juce::Slider::RotaryHorizontalVerticalDrag);
@@ -205,9 +199,9 @@ void ThorAudioProcessorEditor::setupKnob (juce::Slider& s, const juce::String& s
     s.setNumDecimalPlacesToDisplay (1);
     if (showTextBox)
     {
-        s.setTextBoxStyle (juce::Slider::TextBoxBelow, false, 56, 16);
+        s.setTextBoxStyle (juce::Slider::TextBoxBelow, false, 52, 15);
         s.setColour (juce::Slider::textBoxTextColourId, juce::Colours::white);
-        s.setColour (juce::Slider::textBoxBackgroundColourId, juce::Colour (0xff08111a).withAlpha (0.90f));
+        s.setColour (juce::Slider::textBoxBackgroundColourId, juce::Colour (0xff071018).withAlpha (0.92f));
         s.setColour (juce::Slider::textBoxOutlineColourId, juce::Colours::transparentBlack);
     }
     else
@@ -233,7 +227,7 @@ void ThorAudioProcessorEditor::drawLedMeter (juce::Graphics& g, juce::Rectangle<
 {
     float db = juce::Decibels::gainToDecibels (level + 1.0e-6f);
     float norm = juce::jlimit (0.0f, 1.0f, (db + 48.0f) / 54.0f);
-    int numLeds = 26;
+    int numLeds = 24;
     float ledH = area.getHeight() / (float) numLeds;
 
     for (int i = 0; i < numLeds; ++i)
@@ -261,12 +255,11 @@ void ThorAudioProcessorEditor::paint (juce::Graphics& g)
     const float sx = getWidth() / 1280.0f;
     const float sy = getHeight() / 853.0f;
 
-    // Input & Output LED Meters
-    drawLedMeter (g, { 26.0f * sx, 412.0f * sy, 10.0f * sx, 240.0f * sy }, processor.inputLevelL.load());
-    drawLedMeter (g, { 41.0f * sx, 412.0f * sy, 10.0f * sx, 240.0f * sy }, processor.inputLevelR.load());
+    drawLedMeter (g, { 26.0f * sx, 412.0f * sy, 10.0f * sx, 235.0f * sy }, processor.inputLevelL.load());
+    drawLedMeter (g, { 41.0f * sx, 412.0f * sy, 10.0f * sx, 235.0f * sy }, processor.inputLevelR.load());
 
-    drawLedMeter (g, { 1228.0f * sx, 412.0f * sy, 10.0f * sx, 240.0f * sy }, processor.outputLevelL.load());
-    drawLedMeter (g, { 1243.0f * sx, 412.0f * sy, 10.0f * sx, 240.0f * sy }, processor.outputLevelR.load());
+    drawLedMeter (g, { 1228.0f * sx, 412.0f * sy, 10.0f * sx, 235.0f * sy }, processor.outputLevelL.load());
+    drawLedMeter (g, { 1243.0f * sx, 412.0f * sy, 10.0f * sx, 235.0f * sy }, processor.outputLevelR.load());
 }
 
 void ThorAudioProcessorEditor::resized()
@@ -279,76 +272,75 @@ void ThorAudioProcessorEditor::resized()
                                      juce::roundToInt (w * sx), juce::roundToInt (h * sy));
     };
 
-    // Right-Bottom Corner Drag Resizer (Aligns with bottom-right expand icon)
     if (resizerCorner != nullptr)
         resizerCorner->setBounds (getWidth() - 28, getHeight() - 28, 28, 28);
 
-    // Top Preset Bar
-    presetBox.setBounds     (S (835, 198, 212, 28));
-    prevPresetBtn.setBounds (S (1052, 198, 22, 28));
-    nextPresetBtn.setBounds (S (1076, 198, 22, 28));
-    savePresetBtn.setBounds (S (1106, 198, 30, 28));
-    loadPresetBtn.setBounds (S (1142, 198, 30, 28));
+    // Top Preset Bar (Aligned cleanly inside top-right dark slot)
+    presetBox.setBounds     (S (835, 168, 212, 26));
+    prevPresetBtn.setBounds (S (1052, 168, 22, 26));
+    nextPresetBtn.setBounds (S (1076, 168, 22, 26));
+    savePresetBtn.setBounds (S (1106, 168, 30, 26));
+    loadPresetBtn.setBounds (S (1142, 168, 30, 26));
 
     // Left INPUT & Noise Gate
-    input.setBounds      (S (16, 265, 86, 114));
-    gateLabel.setBounds  (S (14, 658, 90, 14));
-    gateOn.setBounds     (S (14, 672, 24, 24));
-    gateThresh.setBounds (S (38, 672, 64, 64));
+    input.setBounds      (S (18, 262, 82, 82));
+    gateLabel.setBounds  (S (14, 654, 90, 14));
+    gateOn.setBounds     (S (14, 670, 24, 24));
+    gateThresh.setBounds (S (38, 670, 62, 62));
 
     // Right OUTPUT & Brickwall Limiter
-    output.setBounds   (S (1178, 265, 86, 114));
-    limLabel.setBounds (S (1176, 658, 90, 14));
-    limOn.setBounds    (S (1176, 672, 24, 24));
-    limCeil.setBounds  (S (1200, 672, 64, 64));
+    output.setBounds   (S (1180, 262, 82, 82));
+    limLabel.setBounds (S (1176, 654, 90, 14));
+    limOn.setBounds    (S (1176, 670, 24, 24));
+    limCeil.setBounds  (S (1200, 670, 62, 62));
 
-    // 01 BOOST PEDALS
-    b1d.setBounds (S (175, 252, 42, 42));
-    b1t.setBounds (S (220, 252, 42, 42));
-    b1l.setBounds (S (265, 252, 42, 42));
+    // 01 BOOST PEDALS (Aligned directly onto pedal knobs)
+    b1d.setBounds (S (175, 258, 38, 38));
+    b1t.setBounds (S (221, 258, 38, 38));
+    b1l.setBounds (S (267, 258, 38, 38));
     b1on.setBounds (S (176, 360, 130, 88));
 
-    b2d.setBounds (S (340, 252, 42, 42));
-    b2t.setBounds (S (385, 252, 42, 42));
-    b2l.setBounds (S (430, 252, 42, 42));
+    b2d.setBounds (S (341, 258, 38, 38));
+    b2t.setBounds (S (387, 258, 38, 38));
+    b2l.setBounds (S (433, 258, 38, 38));
     b2on.setBounds (S (341, 360, 130, 88));
 
-    b3d.setBounds (S (506, 252, 42, 42));
-    b3t.setBounds (S (551, 252, 42, 42));
-    b3l.setBounds (S (596, 252, 42, 42));
+    b3d.setBounds (S (507, 258, 38, 38));
+    b3t.setBounds (S (553, 258, 38, 38));
+    b3l.setBounds (S (599, 258, 38, 38));
     b3on.setBounds (S (507, 360, 130, 88));
 
-    // 02 COMPRESSOR
-    ct.setBounds   (S (712, 236, 74, 92));
-    cr.setBounds   (S (834, 236, 74, 92));
-    ca.setBounds   (S (956, 236, 74, 92));
-    crel.setBounds (S (712, 344, 74, 92));
-    cmix.setBounds (S (834, 344, 74, 92));
-    co.setBounds   (S (956, 344, 74, 92));
+    // 02 COMPRESSOR (Aligned directly onto 6 compressor knobs)
+    ct.setBounds   (S (722, 232, 58, 58));
+    cr.setBounds   (S (843, 232, 58, 58));
+    ca.setBounds   (S (964, 232, 58, 58));
+    crel.setBounds (S (722, 344, 58, 58));
+    cmix.setBounds (S (843, 344, 58, 58));
+    co.setBounds   (S (964, 344, 58, 58));
     compon.setBounds (S (822, 444, 102, 26));
 
-    // Pre-Amp EQ (3 Knobs: Tight Cut, Mid Push, Volume +/-24dB)
-    preEqLabel.setBounds (S (130, 534, 192, 16));
-    preTight.setBounds   (S (130, 552, 62, 68));
-    preMid.setBounds     (S (195, 552, 62, 68));
-    preGain.setBounds    (S (260, 552, 62, 68));
+    // Pre-Amp EQ (Tight, Mid, Vol) + Power Amp Resonance (4 compact knobs on left grille)
+    preEqLabel.setBounds (S (126, 532, 200, 15));
+    preTight.setBounds   (S (126, 549, 48, 56));
+    preMid.setBounds     (S (176, 549, 48, 56));
+    preGain.setBounds    (S (226, 549, 48, 56));
+    resonance.setBounds  (S (276, 549, 48, 56));
 
-    // 03 888 AMPLIFIER Knobs (Gain, Low, Mid, High, Presence, Master, Resonance)
-    gain.setBounds      (S (332, 566, 76, 112));
-    low.setBounds       (S (412, 566, 76, 112));
-    mid.setBounds       (S (492, 566, 76, 112));
-    high.setBounds      (S (572, 566, 76, 112));
-    presence.setBounds  (S (652, 566, 76, 112));
-    master.setBounds    (S (732, 566, 76, 112));
-    resonance.setBounds (S (812, 566, 76, 112));
+    // 03 888 AMPLIFIER 6 Main Knobs (Exact 1:1 match with background artwork)
+    gain.setBounds     (S (345, 578, 72, 72));
+    low.setBounds      (S (437, 578, 72, 72));
+    mid.setBounds      (S (530, 578, 72, 72));
+    high.setBounds     (S (622, 578, 72, 72));
+    presence.setBounds (S (715, 578, 72, 72));
+    master.setBounds   (S (807, 578, 72, 72));
 
-    // 04 CABINET SIMULATION
-    cabon.setBounds        (S (960, 540, 185, 85));
-    prevCabBtn.setBounds   (S (944, 575, 24, 28));
-    nextCabBtn.setBounds   (S (1138, 575, 24, 28));
-    cabNameLabel.setBounds (S (948, 636, 178, 26));
-    loadIrBtn.setBounds    (S (1128, 636, 34, 26));
-    micPos.setBounds       (S (946, 688, 218, 24));
+    // 04 CABINET SIMULATION (Covers exact IR slot without double text)
+    cabon.setBounds        (S (965, 545, 175, 80));
+    prevCabBtn.setBounds   (S (944, 575, 22, 28));
+    nextCabBtn.setBounds   (S (1142, 575, 22, 28));
+    cabNameLabel.setBounds (S (948, 646, 176, 26));
+    loadIrBtn.setBounds    (S (1126, 646, 34, 26));
+    micPos.setBounds       (S (946, 696, 174, 20));
 
     // Bottom Global BYPASS
     bypass.setBounds (S (974, 780, 114, 36));
