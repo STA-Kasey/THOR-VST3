@@ -27,10 +27,10 @@ ThorAudioProcessor::APVTS::ParameterLayout ThorAudioProcessor::createParameterLa
     l.add(pBool("compon", "Compressor On", false));
     l.add(pFloat ("compthreshold","Comp Threshold", -60.0f, 0.0f, -30.0f, " dB"));
      l.add (pFloat ("compratio","Comp Ratio", 1.0f, 12.0f, 6.5f, ":1"));
-    l.add (pFloat ("compattack",    "Comp Attack", 1.0f, 100.0f, 50.5f, " ms"));
-    l.add (pFloat ("comprelease",   "Comp Release", 10.0f, 500.0f, 255.0f, " ms"));
-    l.add (pFloat ("compmix",       "Comp Mix", 0.0f, 100.0f, 50.0f, " %"));
-    l.add (pFloat ("compout",       "Comp Output", -12.0f, 12.0f, 0.0f, " dB"));
+    l.add (pFloat ("compattack",    "Comp Attack", 0.01f, 100.0f, 10.0f, " ms"));
+    l.add (pFloat ("comprelease",   "Comp Release", 1.0f, 500.0f, 150.0f, " ms"));
+    l.add (pFloat ("compmix",       "Comp Mix", 0.0f, 100.0f, 100.0f, " %"));
+    l.add (pFloat ("compout",       "Comp Output", -40.0f, 40.0f, 0.0f, " dB"));
 
     // 02 Boost Pedals (Right Module: Green Scream, Golden Drive, Iron Boost)
     l.add(pBool("boost1on", "Green Scream On", false));
@@ -49,13 +49,13 @@ ThorAudioProcessor::APVTS::ParameterLayout ThorAudioProcessor::createParameterLa
     l.add(pFloat("boost3level", "Iron Boost Level", 0.0f, 10.0f, 5.0f));
 
     // 03 Parametric Pre-EQ (7 Knobs: HPF, LPF, PEAK, FREQ, Q, MIX, LEVEL)
-    l.add(pFloat("prehpf", "Pre-EQ HPF", 20.0f, 2000.0f, 200.0f, " Hz", 200.0f));
+    l.add(pFloat("prehpf", "Pre-EQ HPF", 20.0f, 2000.0f, 100.0f, " Hz", 100.0f));
     l.add(pFloat("prelpf", "Pre-EQ LPF", 2000.0f, 20000.0f, 6500.0f, " Hz", 6500.0f));
-    l.add(pFloat("prebandgain", "Pre-EQ Peak", -24.0f, 24.0f, 0.0f, " dB"));
-    l.add(pFloat("prefreq", "Pre-EQ Freq", 100.0f, 5000.0f, 850.0f, " Hz", 850.0f));
-    l.add(pFloat("preq", "Pre-EQ Q", 0.3f, 10.0f, 1.5f, "", 1.5f));
+    l.add(pFloat("prebandgain", "Pre-EQ Peak", -40.0f, 40.0f, 0.0f, " dB"));
+    l.add(pFloat("prefreq", "Pre-EQ Freq", 20.0f, 20000.0f, 1400.0f, " Hz", 1400.0f));
+    l.add(pFloat("preq", "Pre-EQ Q", 0.1f, 100.0f, 1.5f, "", 1.5f));
     l.add(pFloat("premix", "Pre-EQ Mix", 0.0f, 100.0f, 100.0f, " %"));
-    l.add(pFloat("prevol", "Pre-EQ Level", -48.0f, 48.0f, 0.0f, " dB"));
+    l.add(pFloat("prevol", "Pre-EQ Level", -60.0f, 60.0f, 0.0f, " dB"));
 
     // 04 888 Amplifier (7 Knobs: GAIN, LOW, MID, HIGH, PRESENCE, RESONANCE, MASTER)
     l.add(pFloat("gain", "Amp Gain", 0.0f, 10.0f, 5.0f));
@@ -72,12 +72,12 @@ ThorAudioProcessor::APVTS::ParameterLayout ThorAudioProcessor::createParameterLa
         juce::StringArray{"5150_MesaV30.wav", "THOR_1960_G12T75.wav", "STA_Fatboy_2x12.wav", "Custom External IR"}, 0));
     l.add(pFloat("posthpf", "Post-EQ HPF", 20.0f, 300.0f, 75.0f, " Hz", 75.0f));
     l.add(pFloat("postlpf", "Post-EQ LPF", 3000.0f, 20000.0f, 9500.0f, " Hz", 9500.0f));
-    l.add(pFloat("postpeak", "Post-EQ Peak", -18.0f, 18.0f, 0.0f, " dB"));
-    l.add(pFloat("postfreq", "Post-EQ Freq", 80.0f, 8000.0f, 800.0f, " Hz", 800.0f));
-    l.add(pFloat("postq", "Post-EQ Q", 0.3f, 10.0f, 1.5f, "", 1.5f));
+    l.add(pFloat("postpeak", "Post-EQ Peak", -30.0f, 30.0f, 0.0f, " dB"));
+    l.add(pFloat("postfreq", "Post-EQ Freq", 20.0f, 20000.0f, 750.0f, " Hz", 750.0f));
+    l.add(pFloat("postq", "Post-EQ Q", 0.1f, 100.0f, 1.5f, "", 1.5f));
 
     l.add(pBool("limon", "Output Limiter On", true));
-    l.add(pFloat("limceil", "Limiter Ceiling", -6.0f, 0.0f, -3.0f, " dB"));
+    l.add(pFloat("limceil", "Limiter Ceiling", -12.0f, 0.0f, -0.1f, " dB"));
     l.add(pBool("bypass", "Bypass", false));
     return l;
 }
