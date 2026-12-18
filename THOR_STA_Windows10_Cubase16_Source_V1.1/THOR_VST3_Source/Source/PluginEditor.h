@@ -48,22 +48,28 @@ public:
         auto bounds = b.getLocalBounds().toFloat();
         bool on = b.getToggleState();
 
-        // Rectangular button for Compressor slot
-        if (bounds.getWidth() > 45.0f)
+        // Self-illuminated button mode for COMP ON/OFF and BYPASS (no extra side LED)
+        if (b.getName() == "COMP_BTN" || b.getName() == "BYPASS_BTN")
         {
             auto r = bounds.reduced (1.5f);
-            g.setColour (on ? juce::Colour (0xff114663) : juce::Colour (0xff081018));
+            bool isBypass = (b.getName() == "BYPASS_BTN");
+            juce::Colour activeBg  = isBypass ? juce::Colour (0xff6b1c1c) : juce::Colour (0xff125273);
+            juce::Colour activeRim = isBypass ? juce::Colour (0xffff4d4d) : juce::Colour (0xff43d7ff);
+
+            g.setColour (on ? activeBg : juce::Colour (0xff070f17));
             g.fillRoundedRectangle (r, 4.0f);
-            g.setColour (on ? juce::Colour (0xff43d7ff) : juce::Colour (0xff263a4d));
-            g.drawRoundedRectangle (r, 4.0f, 1.3f);
-            g.setColour (on ? juce::Colours::white : juce::Colours::grey);
-            g.setFont (juce::Font (10.5f, juce::Font::bold));
-            g.drawText (on ? "COMP ON" : "COMP OFF", r, juce::Justification::centred, false);
+            g.setColour (on ? activeRim : juce::Colour (0xff263a4d));
+            g.drawRoundedRectangle (r, 4.0f, 1.5f);
+
+            g.setColour (on ? juce::Colours::white : juce::Colour (0xff7e9bb5));
+            g.setFont (juce::Font (isBypass ? 12.0f : 11.0f, juce::Font::bold));
+            juce::String label = isBypass ? "BYPASS" : (on ? "COMP ON" : "COMP OFF");
+            g.drawText (label, r, juce::Justification::centred, false);
             return;
         }
 
-        // Circular LED indicator for pedals, gate, limiter, cab, bypass
-        float ledSize = juce::jmin (bounds.getWidth(), bounds.getHeight()) * 0.65f;
+        // Circular LED indicator for Pedals, Gate, Limiter, and Cabinet IR
+        float ledSize = juce::jmin (bounds.getWidth(), bounds.getHeight()) * 0.68f;
         float cx = bounds.getCentreX();
         float cy = bounds.getCentreY();
 
@@ -106,8 +112,8 @@ public:
             return;
         }
 
-        g.setFont (juce::jmin (13.0f, bounds.getHeight() * 0.58f));
-        g.drawFittedText (b.getButtonText(), b.getLocalBounds().reduced (2, 0), juce::Justification::centred, 1);
+        g.setFont (juce::jmin (12.5f, bounds.getHeight() * 0.58f));
+        g.drawFittedText (b.getButtonText(), b.getLocalBounds().reduced (1, 0), juce::Justification::centred, 1);
     }
 };
 
