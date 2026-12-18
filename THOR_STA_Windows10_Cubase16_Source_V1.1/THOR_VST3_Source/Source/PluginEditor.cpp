@@ -376,7 +376,7 @@ void ThorAudioProcessorEditor::resized()
     if (resizerCorner != nullptr)
         resizerCorner->setBounds (getWidth() - 28, getHeight() - 28, 28, 28);
 
-    // 4. Tuner converged inside screen rectangle + Save/Load icons shifted right
+    // Tuner & Preset Bar
     tunerToggleBtn.setBounds  (S (1022, 108, 42, 22));
     tunerMuteBtn.setBounds    (S (1067, 108, 48, 22));
     tunerNoteLabel.setBounds  (S (1118, 108, 50, 22));
@@ -388,75 +388,74 @@ void ThorAudioProcessorEditor::resized()
     savePresetBtn.setBounds (S (1166, 210, 42, 32));
     loadPresetBtn.setBounds (S (1216, 210, 42, 32));
 
-    // 2 & 7. Left INPUT & Compact NOISE GATE aligned to exact background centers
-    input.setBounds      (S (13, 266, 68, 68));
-    gateOn.setBounds     (S (65, 667, 16, 16));
-    gateThresh.setBounds (S (30, 718, 34, 34));
+    // Left INPUT & NOISE GATE
+    input.setBounds      (S (13, 288, 68, 68));
+    gateOn.setBounds     (S (65, 676, 16, 16));
+    gateThresh.setBounds (S (30, 728, 34, 34));
 
-    // 2 & 7. Right OUTPUT & Compact LIMITER aligned to exact background centers
-    output.setBounds   (S (1200, 266, 68, 68));
-    limOn.setBounds    (S (1246, 667, 16, 16));
-    limCeil.setBounds  (S (1217, 718, 34, 34));
+    // Right OUTPUT & LIMITER
+    output.setBounds   (S (1200, 288, 68, 68));
+    limOn.setBounds    (S (1246, 676, 16, 16));
+    limCeil.setBounds  (S (1217, 728, 34, 34));
 
-    // 6 & 7. 01 COMPRESSOR (Button centered in bottom slot + 6 knobs aligned 1:1 to exact centers)
-    compon.setBounds (S (292, 518, 86, 24));
-    ct.setBounds     (S (196, 296, 60, 60));
-    cr.setBounds     (S (305, 296, 60, 60));
-    ca.setBounds     (S (414, 296, 60, 60));
-    crel.setBounds   (S (196, 423, 60, 60));
-    cmix.setBounds   (S (305, 423, 60, 60));
-    co.setBounds     (S (414, 423, 60, 60));
+    // 01 COMPRESSOR
+    compon.setBounds (S (292, 526, 86, 24));
+    ct.setBounds     (S (196, 326, 60, 60));
+    cr.setBounds     (S (305, 326, 60, 60));
+    ca.setBounds     (S (414, 326, 60, 60));
+    crel.setBounds   (S (196, 453, 60, 60));
+    cmix.setBounds   (S (305, 453, 60, 60));
+    co.setBounds     (S (414, 453, 60, 60));
 
-    // 7. 02 PEDALS (9 knobs aligned at Y:324 + Hole LED + Large silver metal ring LED)
-    b1d.setBounds    (S (629, 324, 36, 36));
-    b1t.setBounds    (S (675, 324, 36, 36));
-    b1l.setBounds    (S (720, 324, 36, 36));
-    b1on.setBounds   (S (657, 512, 22, 22));
-    b1ring.setBounds (S (678, 456, 36, 36));
+    // 02 PEDALS
+    b1d.setBounds    (S (629, 348, 36, 36));
+    b1t.setBounds    (S (675, 348, 36, 36));
+    b1l.setBounds    (S (720, 348, 36, 36));
+    b1on.setBounds   (S (657, 520, 22, 22));
+    b1ring.setBounds (S (678, 464, 36, 36));
 
-    b2d.setBounds    (S (788, 324, 36, 36));
-    b2t.setBounds    (S (833, 324, 36, 36));
-    b2l.setBounds    (S (879, 324, 36, 36));
-    b2on.setBounds   (S (815, 512, 22, 22));
-    b2ring.setBounds (S (836, 456, 36, 36));
+    b2d.setBounds    (S (788, 348, 36, 36));
+    b2t.setBounds    (S (833, 348, 36, 36));
+    b2l.setBounds    (S (879, 348, 36, 36));
+    b2on.setBounds   (S (815, 520, 22, 22));
+    b2ring.setBounds (S (836, 464, 36, 36));
 
-    b3d.setBounds    (S (946, 324, 36, 36));
-    b3t.setBounds    (S (991, 324, 36, 36));
-    b3l.setBounds    (S (1037, 324, 36, 36));
-    b3on.setBounds   (S (974, 512, 22, 22));
-    b3ring.setBounds (S (994, 456, 36, 36));
+    b3d.setBounds    (S (946, 348, 36, 36));
+    b3t.setBounds    (S (991, 348, 36, 36));
+    b3l.setBounds    (S (1037, 348, 36, 36));
+    b3on.setBounds   (S (974, 520, 22, 22));
+    b3ring.setBounds (S (994, 464, 36, 36));
 
-    // 7. 03 888 AMPLIFIER 7 Main Knobs + 7 PRE EQ Knobs (1:1 Measured Centers)
-    gain.setBounds      (S (372, 604, 56, 56));
-    low.setBounds       (S (445, 604, 56, 56));
-    mid.setBounds       (S (520, 604, 56, 56));
-    high.setBounds      (S (593, 604, 56, 56));
-    presence.setBounds  (S (668, 604, 56, 56));
-    resonance.setBounds (S (742, 604, 56, 56));
-    master.setBounds    (S (817, 604, 56, 56));
+    // 03 888 AMPLIFIER 7 Main Knobs + 7 PRE EQ Knobs
+    gain.setBounds      (S (372, 616, 56, 56));
+    low.setBounds       (S (445, 616, 56, 56));
+    mid.setBounds       (S (520, 616, 56, 56));
+    high.setBounds      (S (593, 616, 56, 56));
+    presence.setBounds  (S (668, 616, 56, 56));
+    resonance.setBounds (S (742, 616, 56, 56));
+    master.setBounds    (S (817, 616, 56, 56));
 
-    preHpf.setBounds      (S (451, 718, 36, 36));
-    preLpf.setBounds      (S (514, 718, 36, 36));
-    preBandGain.setBounds (S (578, 718, 36, 36));
-    preFreq.setBounds     (S (641, 718, 36, 36));
-    preQ.setBounds        (S (706, 718, 36, 36));
-    preMix.setBounds      (S (770, 718, 36, 36));
-    preVol.setBounds      (S (833, 718, 36, 36));
+    preHpf.setBounds      (S (451, 726, 36, 36));
+    preLpf.setBounds      (S (514, 726, 36, 36));
+    preBandGain.setBounds (S (578, 726, 36, 36));
+    preFreq.setBounds     (S (641, 726, 36, 36));
+    preQ.setBounds        (S (706, 726, 36, 36));
+    preMix.setBounds      (S (770, 726, 36, 36));
+    preVol.setBounds      (S (833, 726, 36, 36));
 
-    // 5 & 7. 04 CABINET / IR (Enlarged centered Cab LED + 5 Post-EQ Knobs)
-    cabon.setBounds        (S (1026, 580, 44, 44));
-    cabNameLabel.setBounds (S (956, 668, 134, 22));
-    prevCabBtn.setBounds   (S (1092, 666, 22, 26));
-    nextCabBtn.setBounds   (S (1116, 666, 22, 26));
-    loadIrBtn.setBounds    (S (1140, 666, 26, 26));
+    // 04 CABINET / IR + 5 Post-EQ Knobs
+    cabon.setBounds        (S (1026, 588, 44, 44));
+    cabNameLabel.setBounds (S (956, 676, 134, 22));
+    prevCabBtn.setBounds   (S (1092, 674, 22, 26));
+    nextCabBtn.setBounds   (S (1116, 674, 22, 26));
+    loadIrBtn.setBounds    (S (1140, 674, 26, 26));
 
-    postHpf.setBounds      (S (937, 718, 36, 36));
-    postLpf.setBounds      (S (990, 718, 36, 36));
+    postHpf.setBounds      (S (937, 726, 36, 36));
+    postLpf.setBounds      (S (990, 726, 36, 36));
+    postPeak.setBounds     (S (1044, 726, 36, 36));
+    postFreq.setBounds     (S (1097, 726, 36, 36));
+    postQ.setBounds        (S (1150, 726, 36, 36));
 
-    postPeak.setBounds     (S (1044, 718, 36, 36));
-    postFreq.setBounds     (S (1097, 718, 36, 36));
-    postQ.setBounds        (S (1150, 718, 36, 36));
-
-    // 3. Bottom Global BYPASS (Covers original BYPASS button slot completely)
-    bypass.setBounds (S (1146, 798, 108, 30));
+    // Bottom Global BYPASS
+    bypass.setBounds (S (1146, 804, 108, 30));
 }
