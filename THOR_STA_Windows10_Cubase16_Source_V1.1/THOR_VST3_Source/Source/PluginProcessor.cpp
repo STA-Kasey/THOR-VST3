@@ -18,8 +18,8 @@ ThorAudioProcessor::APVTS::ParameterLayout ThorAudioProcessor::createParameterLa
     l.add(pFloat("input", "Input", -24.0f, 24.0f, 0.0f, " dB"));
     l.add(pFloat("output", "Output (Clean)", -24.0f, 24.0f, 0.0f, " dB"));
     l.add(pBool("gateon", "Noise Gate On", true));
-    l.add (pFloat ("gatethresh", "Gate Threshold", -90.0f, -20.0f, -55.0f, " dB"));
-    l.add (pFloat ("limceil",    "Limiter Ceiling", -6.0f, 0.0f, -3.0f, " dB"));
+    l.add (pFloat ("gatethresh", "Gate Threshold", -90.0f, 0.0f, -60.0f, " dB"));
+    l.add (pFloat ("limceil",    "Limiter Ceiling", -6.0f, 0.0f, -0.1f, " dB"));
     l.add(pBool("tuneron", "Tuner On", false));
     l.add(pBool("tunermute", "Tuner Mute", false));
 
