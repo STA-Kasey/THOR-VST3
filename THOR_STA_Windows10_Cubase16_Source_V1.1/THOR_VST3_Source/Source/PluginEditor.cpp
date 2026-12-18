@@ -105,49 +105,49 @@ ThorAudioProcessorEditor::ThorAudioProcessorEditor (ThorAudioProcessor& p)
             });
     };
 
-    setupKnob (input, " dB", 0.0);         attachSlider (input, "input");
-    setupKnob (output, " dB", 0.0);        attachSlider (output, "output");
-    setupKnob (gateThresh, " dB", -55.0);  attachSlider (gateThresh, "gatethresh");
-    setupKnob (limCeil, " dB", -3.0);      attachSlider (limCeil, "limceil");
+    setupKnob (input, " dB", 0.0, -24.0, 24.0);         attachSlider (input, "input");
+    setupKnob (output, " dB", 0.0, -24.0, 24.0);        attachSlider (output, "output");
+    setupKnob (gateThresh, " dB", -55.0, -90.0, -20.0); attachSlider (gateThresh, "gatethresh");
+    setupKnob (limCeil, " dB", -3.0, -6.0, 0.0);        attachSlider (limCeil, "limceil");
 
-    setupKnob (ct, " dB", -30.0);  attachSlider (ct, "compthreshold");
-    setupKnob (cr, ":1", 6.5);     attachSlider (cr, "compratio");
-    setupKnob (ca, " ms", 50.5);   attachSlider (ca, "compattack");
-    setupKnob (crel, " ms", 255.0);attachSlider (crel, "comprelease");
-    setupKnob (cmix, " %", 50.0);  attachSlider (cmix, "compmix");
-    setupKnob (co, " dB", 0.0);    attachSlider (co, "compout");
+    setupKnob (ct, " dB", -30.0, -60.0, 0.0);   attachSlider (ct, "compthreshold");
+    setupKnob (cr, ":1", 6.5, 1.0, 12.0);       attachSlider (cr, "compratio");
+    setupKnob (ca, " ms", 50.5, 1.0, 100.0);    attachSlider (ca, "compattack");
+    setupKnob (crel, " ms", 255.0, 10.0, 500.0);attachSlider (crel, "comprelease");
+    setupKnob (cmix, " %", 50.0, 0.0, 100.0);   attachSlider (cmix, "compmix");
+    setupKnob (co, " dB", 0.0, -12.0, 12.0);    attachSlider (co, "compout");
 
-    setupKnob (b1d, "", 5.0); attachSlider (b1d, "boost1drive");
-    setupKnob (b1t, "", 5.0); attachSlider (b1t, "boost1tone");
-    setupKnob (b1l, "", 5.0); attachSlider (b1l, "boost1level");
-    setupKnob (b2d, "", 5.0); attachSlider (b2d, "boost2drive");
-    setupKnob (b2t, "", 5.0); attachSlider (b2t, "boost2tone");
-    setupKnob (b2l, "", 5.0); attachSlider (b2l, "boost2level");
-    setupKnob (b3d, "", 5.0); attachSlider (b3d, "boost3drive");
-    setupKnob (b3t, "", 5.0); attachSlider (b3t, "boost3tone");
-    setupKnob (b3l, "", 5.0); attachSlider (b3l, "boost3level");
+    setupKnob (b1d, "", 5.0, 0.0, 10.0); attachSlider (b1d, "boost1drive");
+    setupKnob (b1t, "", 5.0, 0.0, 10.0); attachSlider (b1t, "boost1tone");
+    setupKnob (b1l, "", 5.0, 0.0, 10.0); attachSlider (b1l, "boost1level");
+    setupKnob (b2d, "", 5.0, 0.0, 10.0); attachSlider (b2d, "boost2drive");
+    setupKnob (b2t, "", 5.0, 0.0, 10.0); attachSlider (b2t, "boost2tone");
+    setupKnob (b2l, "", 5.0, 0.0, 10.0); attachSlider (b2l, "boost2level");
+    setupKnob (b3d, "", 5.0, 0.0, 10.0); attachSlider (b3d, "boost3drive");
+    setupKnob (b3t, "", 5.0, 0.0, 10.0); attachSlider (b3t, "boost3tone");
+    setupKnob (b3l, "", 5.0, 0.0, 10.0); attachSlider (b3l, "boost3level");
 
-    setupKnob (gain, "", 5.0);      attachSlider (gain, "gain");
-    setupKnob (low, "", 5.0);       attachSlider (low, "low");
-    setupKnob (mid, "", 5.0);       attachSlider (mid, "mid");
-    setupKnob (high, "", 5.0);      attachSlider (high, "high");
-    setupKnob (presence, "", 5.0);  attachSlider (presence, "presence");
-    setupKnob (resonance, "", 5.0); attachSlider (resonance, "resonance");
-    setupKnob (master, "", 5.0);    attachSlider (master, "master");
+    setupKnob (gain, "", 5.0, 0.0, 10.0);      attachSlider (gain, "gain");
+    setupKnob (low, "", 5.0, 0.0, 10.0);       attachSlider (low, "low");
+    setupKnob (mid, "", 5.0, 0.0, 10.0);       attachSlider (mid, "mid");
+    setupKnob (high, "", 5.0, 0.0, 10.0);      attachSlider (high, "high");
+    setupKnob (presence, "", 5.0, 0.0, 10.0);  attachSlider (presence, "presence");
+    setupKnob (resonance, "", 5.0, 0.0, 10.0); attachSlider (resonance, "resonance");
+    setupKnob (master, "", 5.0, 0.0, 10.0);    attachSlider (master, "master");
 
-    setupKnob (preHpf, " Hz", 200.0);     attachSlider (preHpf, "prehpf");
-    setupKnob (preLpf, " Hz", 6500.0);    attachSlider (preLpf, "prelpf");
-    setupKnob (preBandGain, " dB", 0.0);  attachSlider (preBandGain, "prebandgain");
-    setupKnob (preFreq, " Hz", 850.0);    attachSlider (preFreq, "prefreq");
-    setupKnob (preQ, "", 1.5);            attachSlider (preQ, "preq");
-    setupKnob (preMix, " %", 100.0);      attachSlider (preMix, "premix");
-    setupKnob (preVol, " dB", 0.0);       attachSlider (preVol, "prevol");
+    setupKnob (preHpf, " Hz", 200.0, 20.0, 2000.0);     attachSlider (preHpf, "prehpf");
+    setupKnob (preLpf, " Hz", 6500.0, 2000.0, 20000.0);  attachSlider (preLpf, "prelpf");
+    setupKnob (preBandGain, " dB", 0.0, -24.0, 24.0);   attachSlider (preBandGain, "prebandgain");
+    setupKnob (preFreq, " Hz", 850.0, 100.0, 5000.0);   attachSlider (preFreq, "prefreq");
+    setupKnob (preQ, "", 1.5, 0.3, 10.0);               attachSlider (preQ, "preq");
+    setupKnob (preMix, " %", 100.0, 0.0, 100.0);         attachSlider (preMix, "premix");
+    setupKnob (preVol, " dB", 0.0, -48.0, 48.0);         attachSlider (preVol, "prevol");
 
-    setupKnob (postHpf, " Hz", 75.0);     attachSlider (postHpf, "posthpf");
-    setupKnob (postLpf, " Hz", 9500.0);   attachSlider (postLpf, "postlpf");
-    setupKnob (postPeak, " dB", 0.0);     attachSlider (postPeak, "postpeak");
-    setupKnob (postFreq, " Hz", 800.0);   attachSlider (postFreq, "postfreq");
-    setupKnob (postQ, "", 1.5);           attachSlider (postQ, "postq");
+    setupKnob (postHpf, " Hz", 75.0, 20.0, 300.0);      attachSlider (postHpf, "posthpf");
+    setupKnob (postLpf, " Hz", 9500.0, 3000.0, 20000.0);attachSlider (postLpf, "postlpf");
+    setupKnob (postPeak, " dB", 0.0, -18.0, 18.0);      attachSlider (postPeak, "postpeak");
+    setupKnob (postFreq, " Hz", 800.0, 80.0, 8000.0);   attachSlider (postFreq, "postfreq");
+    setupKnob (postQ, "", 1.5, 0.3, 10.0);              attachSlider (postQ, "postq");
 
     for (auto* t : { &gateOn, &limOn, &b1on, &b2on, &b3on, &compon, &cabon, &bypass })
         addAndMakeVisible (t);
@@ -210,10 +210,11 @@ ThorAudioProcessorEditor::~ThorAudioProcessorEditor()
     setLookAndFeel (nullptr);
 }
 
-void ThorAudioProcessorEditor::setupKnob (juce::Slider& s, const juce::String& suffix, double defaultVal)
+void ThorAudioProcessorEditor::setupKnob (juce::Slider& s, const juce::String& suffix, double defaultVal, double lo, double hi)
 {
     s.setSliderStyle (juce::Slider::RotaryHorizontalVerticalDrag);
     s.setTextBoxStyle (juce::Slider::NoTextBox, false, 0, 0);
+    s.setRange (lo, hi, 0.1);
     s.setDoubleClickReturnValue (true, defaultVal);
     allKnobs.push_back ({ &s, suffix });
     addAndMakeVisible (s);
@@ -285,14 +286,12 @@ void ThorAudioProcessorEditor::paint (juce::Graphics& g)
     const float sx = getWidth() / 1280.0f;
     const float sy = getHeight() / 853.0f;
 
-    // Input & Output Stereo LED Meters (L + R channels)
-    drawLedMeter (g, { 41.0f * sx, 385.0f * sy, 7.0f * sx, 215.0f * sy }, processor.inputLevelL.load());
-    drawLedMeter (g, { 50.0f * sx, 385.0f * sy, 7.0f * sx, 215.0f * sy }, processor.inputLevelR.load());
+    drawLedMeter (g, { 33.0f * sx, 385.0f * sy, 14.0f * sx, 215.0f * sy }, processor.inputLevelL.load());
+    drawLedMeter (g, { 50.0f * sx, 385.0f * sy, 14.0f * sx, 215.0f * sy }, processor.inputLevelR.load());
 
-    drawLedMeter (g, { 1221.0f * sx, 385.0f * sy, 7.0f * sx, 215.0f * sy }, processor.outputLevelL.load());
-    drawLedMeter (g, { 1230.0f * sx, 385.0f * sy, 7.0f * sx, 215.0f * sy }, processor.outputLevelR.load());
+    drawLedMeter (g, { 1216.0f * sx, 385.0f * sy, 14.0f * sx, 215.0f * sy }, processor.outputLevelL.load());
+    drawLedMeter (g, { 1233.0f * sx, 385.0f * sy, 14.0f * sx, 215.0f * sy }, processor.outputLevelR.load());
 
-    // Center GR (Gain Reduction) Meter Bar
     float grDb = processor.compGrDb.load();
     float grNorm = juce::jlimit (0.0f, 1.0f, grDb / 15.0f);
     juce::Rectangle<float> grBox (562.0f * sx, 290.0f * sy, 16.0f * sx, 210.0f * sy);
@@ -304,7 +303,6 @@ void ThorAudioProcessorEditor::paint (juce::Graphics& g)
         g.fillRoundedRectangle (grBox.getX(), grBox.getY(), grBox.getWidth(), grBox.getHeight() * grNorm, 2.0f);
     }
 
-    // Top Tuner Cents Deviation Bar
     if (tunerToggleBtn.getToggleState())
     {
         juce::Rectangle<float> bar (1016.0f * sx, 134.0f * sy, 236.0f * sx, 12.0f * sy);
@@ -373,58 +371,58 @@ void ThorAudioProcessorEditor::resized()
     savePresetBtn.setBounds (S (1148, 214, 28, 28));
     loadPresetBtn.setBounds (S (1178, 214, 28, 28));
 
-    // Left INPUT & NOISE GATE (LED centered at X:77, Y:669)
-    input.setBounds      (S (18, 262, 72, 72));
+    // Left INPUT & NOISE GATE (LED centered inside pre-drawn dark circle at X:77, Y:669)
+    input.setBounds      (S (18, 290, 72, 72));
     gateOn.setBounds     (S (68, 660, 18, 18));
-    gateThresh.setBounds (S (33, 701, 42, 42));
+    gateThresh.setBounds (S (34, 706, 40, 40));
 
-    // Right OUTPUT & LIMITER (LED centered at X:1255, Y:669)
-    output.setBounds   (S (1190, 262, 72, 72));
+    // Right OUTPUT & LIMITER (LED centered inside pre-drawn dark circle at X:1255, Y:669)
+    output.setBounds   (S (1190, 290, 72, 72));
     limOn.setBounds    (S (1246, 660, 18, 18));
-    limCeil.setBounds  (S (1205, 701, 42, 42));
+    limCeil.setBounds  (S (1206, 706, 40, 40));
 
-    // 01 COMPRESSOR
-    compon.setBounds (S (204, 228, 24, 24));
-    ct.setBounds     (S (185, 264, 60, 60));
-    cr.setBounds     (S (305, 264, 60, 60));
-    ca.setBounds     (S (425, 264, 60, 60));
-    crel.setBounds   (S (185, 392, 60, 60));
-    cmix.setBounds   (S (305, 392, 60, 60));
-    co.setBounds     (S (425, 392, 60, 60));
+    // 01 COMPRESSOR (Rectangular button directly below title + 6 aligned knobs)
+    compon.setBounds (S (300, 232, 70, 20));
+    ct.setBounds     (S (185, 282, 60, 60));
+    cr.setBounds     (S (305, 282, 60, 60));
+    ca.setBounds     (S (425, 282, 60, 60));
+    crel.setBounds   (S (185, 408, 60, 60));
+    cmix.setBounds   (S (305, 408, 60, 60));
+    co.setBounds     (S (425, 408, 60, 60));
 
-    // 02 PEDALS
-    b1d.setBounds  (S (666, 294, 36, 36));
-    b1t.setBounds  (S (708, 294, 36, 36));
-    b1l.setBounds  (S (750, 294, 36, 36));
-    b1on.setBounds (S (686, 483, 22, 22));
+    // 02 PEDALS (Knobs aligned + LED centered inside the metal ring left of ON)
+    b1d.setBounds  (S (667, 301, 34, 34));
+    b1t.setBounds  (S (709, 301, 34, 34));
+    b1l.setBounds  (S (751, 301, 34, 34));
+    b1on.setBounds (S (686, 484, 20, 20));
 
-    b2d.setBounds  (S (834, 294, 36, 36));
-    b2t.setBounds  (S (876, 294, 36, 36));
-    b2l.setBounds  (S (918, 294, 36, 36));
-    b2on.setBounds (S (854, 483, 22, 22));
+    b2d.setBounds  (S (835, 301, 34, 34));
+    b2t.setBounds  (S (877, 301, 34, 34));
+    b2l.setBounds  (S (919, 301, 34, 34));
+    b2on.setBounds (S (854, 484, 20, 20));
 
-    b3d.setBounds  (S (1002, 294, 36, 36));
-    b3t.setBounds  (S (1044, 294, 36, 36));
-    b3l.setBounds  (S (1086, 294, 36, 36));
-    b3on.setBounds (S (1022, 483, 22, 22));
+    b3d.setBounds  (S (1003, 301, 34, 34));
+    b3t.setBounds  (S (1045, 301, 34, 34));
+    b3l.setBounds  (S (1087, 301, 34, 34));
+    b3on.setBounds (S (1022, 484, 20, 20));
 
-    // 03 888 AMPLIFIER 7 Main Knobs
-    gain.setBounds      (S (346, 610, 62, 62));
-    low.setBounds       (S (426, 610, 62, 62));
-    mid.setBounds       (S (506, 610, 62, 62));
-    high.setBounds      (S (586, 610, 62, 62));
-    presence.setBounds  (S (666, 610, 62, 62));
-    resonance.setBounds (S (746, 610, 62, 62));
-    master.setBounds    (S (826, 610, 62, 62));
+    // 03 888 AMPLIFIER 7 Main Knobs (Shifted down to expose GAIN~MASTER labels cleanly)
+    gain.setBounds      (S (348, 626, 58, 58));
+    low.setBounds       (S (428, 626, 58, 58));
+    mid.setBounds       (S (508, 626, 58, 58));
+    high.setBounds      (S (588, 626, 58, 58));
+    presence.setBounds  (S (668, 626, 58, 58));
+    resonance.setBounds (S (748, 626, 58, 58));
+    master.setBounds    (S (828, 626, 58, 58));
 
-    // 03 PRE EQ 7 Knobs
-    preHpf.setBounds      (S (426, 697, 38, 38));
-    preLpf.setBounds      (S (496, 697, 38, 38));
-    preBandGain.setBounds (S (566, 697, 38, 38));
-    preFreq.setBounds     (S (636, 697, 38, 38));
-    preQ.setBounds        (S (706, 697, 38, 38));
-    preMix.setBounds      (S (776, 697, 38, 38));
-    preVol.setBounds      (S (846, 697, 38, 38));
+    // 03 PRE EQ 7 Knobs (Shifted down to expose HPF~LEVEL labels cleanly)
+    preHpf.setBounds      (S (428, 708, 34, 34));
+    preLpf.setBounds      (S (498, 708, 34, 34));
+    preBandGain.setBounds (S (568, 708, 34, 34));
+    preFreq.setBounds     (S (638, 708, 34, 34));
+    preQ.setBounds        (S (708, 708, 34, 34));
+    preMix.setBounds      (S (778, 708, 34, 34));
+    preVol.setBounds      (S (848, 708, 34, 34));
 
     // 04 CABINET / IR + 5 Post-EQ Knobs
     cabon.setBounds        (S (946, 566, 28, 28));
@@ -433,11 +431,11 @@ void ThorAudioProcessorEditor::resized()
     nextCabBtn.setBounds   (S (1116, 648, 22, 26));
     loadIrBtn.setBounds    (S (1140, 648, 26, 26));
 
-    postHpf.setBounds      (S (948, 697, 38, 38));
-    postLpf.setBounds      (S (992, 697, 38, 38));
-    postPeak.setBounds     (S (1036, 697, 38, 38));
-    postFreq.setBounds     (S (1080, 697, 38, 38));
-    postQ.setBounds        (S (1124, 697, 38, 38));
+    postHpf.setBounds      (S (950, 708, 34, 34));
+    postLpf.setBounds      (S (994, 708, 34, 34));
+    postPeak.setBounds     (S (1038, 708, 34, 34));
+    postFreq.setBounds     (S (1082, 708, 34, 34));
+    postQ.setBounds        (S (1126, 708, 34, 34));
 
     // Bottom Global BYPASS
     bypass.setBounds (S (1098, 798, 26, 26));
