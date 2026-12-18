@@ -81,15 +81,20 @@ private:
     juce::Slider input, output;
     juce::Slider gateThresh, limCeil;
     juce::Slider b1d, b1t, b1l, b2d, b2t, b2l, b3d, b3t, b3l;
-    juce::Slider preTight, preMid, preGain;
+
+    // 5-Knob Parametric Pre-EQ + Pre-Amp Wet/Dry Mix
+    juce::Slider preHpf, preFreq, preBandGain, preQ, preVol, preMix;
+
+    // Compressor & 888 Amp
     juce::Slider ct, cr, ca, crel, cmix, co;
     juce::Slider gain, low, mid, high, presence, master, resonance;
     juce::Slider micPos;
 
-    // Toggles & Cabinet Controls
+    // Toggles & Labels
     juce::ToggleButton gateOn, limOn, b1on, b2on, b3on, compon, cabon, bypass;
     juce::TextButton prevCabBtn { "<" }, nextCabBtn { ">" }, loadIrBtn { "IR" };
-    juce::Label cabNameLabel, preEqLabel, gateLabel, limLabel;
+    juce::Label cabNameLabel, gateLabel, limLabel, resLabel;
+    juce::Label preHpfLbl, preFreqLbl, preGainLbl, preQLbl, preVolLbl, preMixLbl;
 
     std::unique_ptr<juce::FileChooser> fileChooser;
     std::vector<std::unique_ptr<SliderAttachment>> sliderAttachments;
@@ -102,4 +107,3 @@ private:
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (ThorAudioProcessorEditor)
 };
-
