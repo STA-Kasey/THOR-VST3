@@ -48,17 +48,23 @@ private:
     using Filter = juce::dsp::IIR::Filter<float>;
     using Coeffs = juce::dsp::IIR::Coefficients<float>;
 
-    // Pedal & Pre-EQ filters (per channel)
+    // Pedal & Parametric Pre-EQ filters (per channel)
     Filter b1Hp[2], b1Mid[2], b1Lp[2];
     Filter b2Hp[2], b2Mid[2], b2Tone[2];
     Filter b3Hp[2], b3High[2];
-    Filter preEqHp[2], preEqMid[2];
+    Filter preEqHp[2], preEqPeak[2];
 
-    // Amp Tone Stack & Power Amp Resonance filters (per channel)
+    // Inter-stage coupling & smoothing filters inside 888 Preamp (4x oversampled)
+    Filter stage1Hp[2], stage3Lp[2];
+
+    // Amp Tone Stack & Power Amp Resonance filters
     Filter ampLow[2], ampMid[2], ampHigh[2], ampPres[2], ampResonance[2];
 
     // Built-in Cab EQ models & Mic Position filter
     Filter cabHp[2], cabRes[2], cabDip[2], cabLp[2], micFilter[2];
+
+    // 4x Oversampling for brutal, alias-free high-gain distortion
+    std::unique_ptr<juce::dsp::Oversampling<float>> oversampler;
 
     // Convolution for Default Embedded WAV IR & External WAV IR
     juce::dsp::Convolution defaultConvolution;
