@@ -13,13 +13,20 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Download JUCE 8.0.6
+        uses: actions/checkout@v4
+        with:
+          repository: juce-framework/JUCE
+          ref: 8.0.6
+          path: JUCE
+
       - name: Find CMakeLists.txt and Build
         shell: pwsh
         run: |
-          $cmakeFile = Get-ChildItem -Recurse -Filter "CMakeLists.txt" | Select-Object -First 1
+          $cmakeFile = Get-ChildItem -Recurse -Filter "CMakeLists.txt" | Where-Object { $_.FullName -notmatch "\\JUCE\\" } | Select-Object -First 1
           $projectDir = $cmakeFile.DirectoryName
-          Write-Host "Found project at: $projectDir"
-          cmake -S "$projectDir" -B build -A x64
+          $juceDir = (Resolve-Path "JUCE").Path
+          cmake -S "$projectDir" -B build -A x64 -DFETCHCONTENT_SOURCE_DIR_JUCE="$juceDir"
           cmake --build build --config Release --parallel
 
       - name: Upload VST3 Artifact
