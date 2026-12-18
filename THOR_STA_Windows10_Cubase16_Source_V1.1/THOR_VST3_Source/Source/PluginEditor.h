@@ -48,14 +48,28 @@ public:
         auto bounds = b.getLocalBounds().toFloat();
         bool on = b.getToggleState();
 
-        // Centered circular LED sized cleanly to fit inside target LED hole
-        float ledSize = juce::jmin (bounds.getWidth(), bounds.getHeight()) * 0.62f;
+        // Wide button (Compressor rectangular slot under title)
+        if (bounds.getWidth() > 45.0f)
+        {
+            auto r = bounds.reduced (1.5f);
+            g.setColour (on ? juce::Colour (0xff114663) : juce::Colour (0xff081018));
+            g.fillRoundedRectangle (r, 4.0f);
+            g.setColour (on ? juce::Colour (0xff43d7ff) : juce::Colour (0xff263a4d));
+            g.drawRoundedRectangle (r, 4.0f, 1.3f);
+            g.setColour (on ? juce::Colours::white : juce::Colours::grey);
+            g.setFont (juce::Font (10.5f, juce::Font::bold));
+            g.drawText (on ? "COMP ON" : "COMP OFF", r, juce::Justification::centred, false);
+            return;
+        }
+
+        // Circular LED indicator centered inside target metal ring / hole
+        float ledSize = juce::jmin (bounds.getWidth(), bounds.getHeight()) * 0.65f;
         float cx = bounds.getCentreX();
         float cy = bounds.getCentreY();
 
         if (on)
         {
-            g.setColour (juce::Colour (0xff43d7ff).withAlpha (0.48f));
+            g.setColour (juce::Colour (0xff43d7ff).withAlpha (0.50f));
             g.fillEllipse (cx - ledSize * 1.15f, cy - ledSize * 1.15f, ledSize * 2.3f, ledSize * 2.3f);
             g.setColour (juce::Colour (0xff7ef0ff));
             g.fillEllipse (cx - ledSize * 0.5f, cy - ledSize * 0.5f, ledSize, ledSize);
@@ -93,7 +107,6 @@ private:
     juce::ComponentBoundsConstrainer resizeConstrainer;
     std::unique_ptr<juce::ResizableCornerComponent> resizerCorner;
 
-    // Top Tuner & Preset Bar
     juce::TextButton tunerToggleBtn { "TUNER" }, tunerMuteBtn { "MUTE" };
     juce::Label tunerNoteLabel, tunerCentsLabel;
     float currentCentsOffset = 0.0f;
@@ -102,24 +115,16 @@ private:
     juce::ComboBox presetBox;
     juce::TextButton prevPresetBtn { "<" }, nextPresetBtn { ">" }, savePresetBtn { "" }, loadPresetBtn { "" };
 
-    // Left & Right Input/Output/Gate/Limiter
     juce::Slider input, output;
     juce::Slider gateThresh, limCeil;
 
-    // 01 Compressor (Left)
     juce::Slider ct, cr, ca, crel, cmix, co;
-
-    // 02 Boost Pedals (Right)
     juce::Slider b1d, b1t, b1l, b2d, b2t, b2l, b3d, b3t, b3l;
 
-    // 03 888 Amplifier (7 Main Knobs + 7 Pre-EQ Knobs)
     juce::Slider gain, low, mid, high, presence, resonance, master;
     juce::Slider preHpf, preLpf, preBandGain, preFreq, preQ, preMix, preVol;
-
-    // 04 Cabinet / IR + 5 Post-EQ Knobs
     juce::Slider postHpf, postLpf, postPeak, postFreq, postQ;
 
-    // Toggles & Buttons
     juce::ToggleButton gateOn, limOn, b1on, b2on, b3on, compon, cabon, bypass;
     juce::TextButton prevCabBtn { "<" }, nextCabBtn { ">" }, loadIrBtn { "IR" };
     juce::Label cabNameLabel;
@@ -131,7 +136,7 @@ private:
     std::vector<std::unique_ptr<SliderAttachment>> sliderAttachments;
     std::vector<std::unique_ptr<ButtonAttachment>> buttonAttachments;
 
-    void setupKnob (juce::Slider&, const juce::String& suffix, double defaultVal);
+    void setupKnob (juce::Slider&, const juce::String& suffix, double defaultVal, double lo, double hi);
     void attachSlider (juce::Slider&, const char*);
     void attachButton (juce::ToggleButton&, const char*);
     void drawLedMeter (juce::Graphics& g, juce::Rectangle<float> area, float level);
