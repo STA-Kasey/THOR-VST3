@@ -1,0 +1,29 @@
+name: Build THOR VST3 (Windows)
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: ./THOR_STA_Windows10_Cubase16_Source_V1.1
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure CMake
+        run: cmake -B build -G "Visual Studio 17 2022" -A x64
+
+      - name: Build VST3 & Standalone (Release)
+        run: cmake --build build --config Release --parallel
+
+      - name: Upload VST3 Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: THOR-VST3-Windows-x64
+          path: THOR_STA_Windows10_Cubase16_Source_V1.1/build/THOR_artefacts/Release/VST3/
