@@ -25,7 +25,7 @@ ThorAudioProcessor::APVTS::ParameterLayout ThorAudioProcessor::createParameterLa
 
     // 01 Compressor (Left Module: Threshold, Ratio, Attack, Release, Mix, Output)
     l.add(pBool("compon", "Compressor On", false));
-    l.add(pFloat ("compthreshold","Comp Threshold", -60.0f, 0.0f, -30.0f, " dB"));
+    l.add(pFloat ("compthreshold","Comp Threshold", -60.0f, 0.0f, -10.0f, " dB"));
      l.add (pFloat ("compratio","Comp Ratio", 1.0f, 100.0f, 4.0f, ":1"));
     l.add (pFloat ("compattack",    "Comp Attack", 0.01f, 100.0f, 10.0f, " ms"));
     l.add (pFloat ("comprelease",   "Comp Release", 1.0f, 500.0f, 150.0f, " ms"));
@@ -34,26 +34,26 @@ ThorAudioProcessor::APVTS::ParameterLayout ThorAudioProcessor::createParameterLa
 
     // 02 Boost Pedals (Right Module: Green Scream, Golden Drive, Iron Boost)
     l.add(pBool("boost1on", "Green Scream On", false));
-    l.add(pFloat("boost1drive", "Green Scream Drive", 0.0f, 15.0f, 5.0f));
+    l.add(pFloat("boost1drive", "Green Scream Drive", 0.0f, 15.0f, 1.0f));
     l.add(pFloat("boost1tone", "Green Scream Tone", 0.0f, 15.0f, 7.5f));
     l.add(pFloat("boost1level", "Green Scream Level", 0.0f, 15.0f, 7.5f));
 
     l.add(pBool("boost2on", "Golden Drive On", false));
-    l.add(pFloat("boost2drive", "Golden Drive Drive", 0.0f, 15.0f, 5.0f));
+    l.add(pFloat("boost2drive", "Golden Drive Drive", 0.0f, 15.0f, 1.0f));
     l.add(pFloat("boost2tone", "Golden Drive Tone", 0.0f, 15.0f, 7.5f));
     l.add(pFloat("boost2level", "Golden Drive Level", 0.0f, 15.0f, 7.5f));
 
     l.add(pBool("boost3on", "Iron Boost On", false));
-    l.add(pFloat("boost3drive", "Iron Boost Drive", 0.0f, 15.0f, 5.0f));
+    l.add(pFloat("boost3drive", "Iron Boost Drive", 0.0f, 15.0f, 1.0f));
     l.add(pFloat("boost3tone", "Iron Boost Tone", 0.0f, 15.0f, 7.5f));
     l.add(pFloat("boost3level", "Iron Boost Level", 0.0f, 15.0f, 7.5f));
 
     // 03 Parametric Pre-EQ (7 Knobs: HPF, LPF, PEAK, FREQ, Q, MIX, LEVEL)
-    l.add(pFloat("prehpf", "Pre-EQ HPF", 20.0f, 2000.0f, 100.0f, " Hz", 100.0f));
-    l.add(pFloat("prelpf", "Pre-EQ LPF", 2000.0f, 20000.0f, 4000.0f, " Hz", 4000.0f));
+    l.add(pFloat("prehpf", "Pre-EQ HPF", 20.0f, 20000.0f, 80.0f, " Hz", 800.0f));
+    l.add(pFloat("prelpf", "Pre-EQ LPF", 20.0f, 20000.0f, 4000.0f, " Hz", 4000.0f));
     l.add(pFloat("prebandgain", "Pre-EQ Peak", -40.0f, 40.0f, 0.0f, " dB"));
     l.add(pFloat("prefreq", "Pre-EQ Freq", 20.0f, 20000.0f, 1400.0f, " Hz", 1400.0f));
-    l.add(pFloat("preq", "Pre-EQ Q", 0.1f, 100.0f, 1.5f, "", 1.5f));
+    l.add(pFloat("preq", "Pre-EQ Q", 0.1f, 100.0f, 1.2f, "", 1.2f));
     l.add(pFloat("premix", "Pre-EQ Mix", 0.0f, 100.0f, 100.0f, " %"));
     l.add(pFloat("prevol", "Pre-EQ Level", -60.0f, 60.0f, 0.0f, " dB"));
 
@@ -70,11 +70,11 @@ ThorAudioProcessor::APVTS::ParameterLayout ThorAudioProcessor::createParameterLa
     l.add(pBool("cab", "Cabinet On", true));
     l.add(std::make_unique<juce::AudioParameterChoice>(juce::ParameterID{"cabmodel", 1}, "Cabinet Model",
         juce::StringArray{"5150_MesaV30.wav", "THOR_1960_G12T75.wav", "STA_Fatboy_2x12.wav", "Custom External IR"}, 0));
-    l.add(pFloat("posthpf", "Post-EQ HPF", 20.0f, 300.0f, 75.0f, " Hz", 75.0f));
-    l.add(pFloat("postlpf", "Post-EQ LPF", 3000.0f, 20000.0f, 9500.0f, " Hz", 9500.0f));
+    l.add(pFloat("posthpf", "Post-EQ HPF", 20.0f, 20000.0f, 75.0f, " Hz", 75.0f));
+    l.add(pFloat("postlpf", "Post-EQ LPF", 20.0f, 20000.0f, 9500.0f, " Hz", 9500.0f));
     l.add(pFloat("postpeak", "Post-EQ Peak", -30.0f, 30.0f, 0.0f, " dB"));
     l.add(pFloat("postfreq", "Post-EQ Freq", 20.0f, 20000.0f, 750.0f, " Hz", 750.0f));
-    l.add(pFloat("postq", "Post-EQ Q", 0.1f, 100.0f, 1.5f, "", 1.5f));
+    l.add(pFloat("postq", "Post-EQ Q", 0.1f, 100.0f, 1.2f, "", 1.2f));
 
     l.add(pBool("limon", "Output Limiter On", true));
     l.add(pFloat("limceil", "Limiter Ceiling", -12.0f, 0.0f, -0.1f, " dB"));
@@ -256,9 +256,9 @@ void ThorAudioProcessor::updateFilters()
     if (currentSampleRate <= 0) return;
     double osRate = currentSampleRate * 4.0;
 
-    float b1ToneFreq = 700.0f + get("boost1tone") * 680.0f;
-    float b2ToneDb   = (get("boost2tone") - 5.0f) * 4.8f;
-    float b3BiteDb   = 2.0f + get("boost3tone") * 2.2f;
+    float b1ToneFreq = 1200.0f + get("boost1tone") * 580.0f;
+    float b2ToneDb   = (get("boost2tone") - 5.0f) * 4.0f;
+    float b3BiteDb   = 3.5f + get("boost3tone") * 1.6f;
     //float b1ToneFreq = 1500.0f + get("boost1tone") * 420.0f;
     //float b2ToneDb   = (get("boost2tone") - 5.0f) * 3.2f;
     //float b3BiteDb   = 5.0f + get("boost3tone") * 1.3f;
@@ -291,17 +291,17 @@ void ThorAudioProcessor::updateFilters()
     {
         // TS808 Silicon Diode Clipping EQ (720Hz +13dB Mid Hump)
         b1Hp[c].coefficients  = Coeffs::makeHighPass (currentSampleRate, 175.0f, 0.9f);
-        b1Mid[c].coefficients = Coeffs::makePeakFilter (currentSampleRate, 850.0f, 1.4f, juce::Decibels::decibelsToGain(13.0f));
+        b1Mid[c].coefficients = Coeffs::makePeakFilter (currentSampleRate, 950.0f, 1.4f, juce::Decibels::decibelsToGain(13.0f));
         b1Lp[c].coefficients  = Coeffs::makeLowPass (currentSampleRate, b1ToneFreq, 0.707f);
 
         // Klon Centaur Charge-Pump + Germanium Diode EQ (1.1kHz +12dB Glass Bite)
         b2Hp[c].coefficients   = Coeffs::makeHighPass (currentSampleRate, 125.0f, 0.8f);
-        b2Mid[c].coefficients  = Coeffs::makePeakFilter (currentSampleRate, 1100.0f, 1.3f, juce::Decibels::decibelsToGain(12.0f));
-        b2Tone[c].coefficients = Coeffs::makeHighShelf (currentSampleRate, 1900.0f, 1.0f, juce::Decibels::decibelsToGain(b2ToneDb));
+        b2Mid[c].coefficients  = Coeffs::makePeakFilter (currentSampleRate, 1200.0f, 1.3f, juce::Decibels::decibelsToGain(13.0f));
+        b2Tone[c].coefficients = Coeffs::makeHighShelf (currentSampleRate, 1900.0f, 1.2f, juce::Decibels::decibelsToGain(b2ToneDb));
 
         // Fortin Grind / TC Bipolar Transistor Boost (280Hz Tight Cut + 2.4kHz Chainsaw +15dB)
         b3Hp[c].coefficients   = Coeffs::makeHighPass (currentSampleRate, 280.0f, 1.1f);
-        b3High[c].coefficients = Coeffs::makePeakFilter (currentSampleRate, 2400.0f, 1.45f, juce::Decibels::decibelsToGain(b3BiteDb));
+        b3High[c].coefficients = Coeffs::makePeakFilter (currentSampleRate, 2200.0f, 1.45f, juce::Decibels::decibelsToGain(b3BiteDb));
 
         preEqHp[c].coefficients   = Coeffs::makeHighPass (currentSampleRate, preHpFreq, 0.75f);
         preEqLp[c].coefficients   = Coeffs::makeLowPass (currentSampleRate, preLpFreq, 0.707f);
@@ -310,11 +310,11 @@ void ThorAudioProcessor::updateFilters()
         stage1Hp[c].coefficients = Coeffs::makeHighPass (osRate, 60.0f, 0.707f);
         stage3Lp[c].coefficients = Coeffs::makeLowPass (osRate, 8500.0f, 0.707f);
 
-        ampLow[c].coefficients       = Coeffs::makeLowShelf (currentSampleRate, 110.0f, 0.75f, juce::Decibels::decibelsToGain(lowDb));
-        ampMid[c].coefficients       = Coeffs::makePeakFilter (currentSampleRate, 520.0f, 1.0f, juce::Decibels::decibelsToGain(midDb));
-        ampHigh[c].coefficients      = Coeffs::makeHighShelf (currentSampleRate, 2400.0f, 0.75f, juce::Decibels::decibelsToGain(highDb));
-        ampPres[c].coefficients      = Coeffs::makeHighShelf (currentSampleRate, 4600.0f, 0.85f, juce::Decibels::decibelsToGain(presDb));
-        ampResonance[c].coefficients = Coeffs::makePeakFilter (currentSampleRate, 92.0f, 1.4f, juce::Decibels::decibelsToGain(resDb));
+        ampLow[c].coefficients       = Coeffs::makeLowShelf (currentSampleRate, 125.0f, 0.75f, juce::Decibels::decibelsToGain(lowDb));
+        ampMid[c].coefficients       = Coeffs::makePeakFilter (currentSampleRate, 6500.0f, 1.0f, juce::Decibels::decibelsToGain(midDb));
+        ampHigh[c].coefficients      = Coeffs::makeHighShelf (currentSampleRate, 2200.0f, 0.75f, juce::Decibels::decibelsToGain(highDb));
+        ampPres[c].coefficients      = Coeffs::makeHighShelf (currentSampleRate, 6600.0f, 0.85f, juce::Decibels::decibelsToGain(presDb));
+        ampResonance[c].coefficients = Coeffs::makePeakFilter (currentSampleRate, 80.0f, 1.4f, juce::Decibels::decibelsToGain(resDb));
 
         cabHp[c].coefficients     = Coeffs::makeHighPass (currentSampleRate, 75.0f, 0.85f);
         cabRes[c].coefficients    = Coeffs::makePeakFilter (currentSampleRate, resFreq, 2.2f, juce::Decibels::decibelsToGain(4.5f));
