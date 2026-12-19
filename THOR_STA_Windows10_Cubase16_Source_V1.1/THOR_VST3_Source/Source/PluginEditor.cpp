@@ -306,12 +306,12 @@ void ThorAudioProcessorEditor::paint (juce::Graphics& g)
     const float sy = getHeight() / 853.0f;
 
     // 左側 INPUT 空白凹槽（左 L 在左、右 R 在右，獨立雙條）
-    drawLedMeter (g, { 39.0f * sx, 581.0f * sy, 19.0f * sx, 160.0f * sy }, processor.inputLevelL.load());
-    drawLedMeter (g, { 77.0f * sx, 581.0f * sy, 19.0f * sx, 160.0f * sy }, processor.inputLevelR.load());
+    drawLedMeter (g, { 39.0f * sx, 451.0f * sy, 19.0f * sx, 160.0f * sy }, processor.inputLevelL.load());
+    drawLedMeter (g, { 77.0f * sx, 451.0f * sy, 19.0f * sx, 160.0f * sy }, processor.inputLevelR.load());
 
     // 右側 OUTPUT 空白凹槽（左 L 在左、右 R 在右，獨立雙條）
-    drawLedMeter (g, { 1181.0f * sx, 581.0f * sy, 19.0f * sx, 160.0f * sy }, processor.outputLevelL.load());
-    drawLedMeter (g, { 1220.0f * sx, 581.0f * sy, 19.0f * sx, 160.0f * sy }, processor.outputLevelR.load());
+    drawLedMeter (g, { 1181.0f * sx, 451.0f * sy, 19.0f * sx, 160.0f * sy }, processor.outputLevelL.load());
+    drawLedMeter (g, { 1220.0f * sx, 451.0f * sy, 19.0f * sx, 160.0f * sy }, processor.outputLevelR.load());
 
     // 中央 GR 衰減表
     float grDb = processor.compGrDb.load();
@@ -396,11 +396,11 @@ void ThorAudioProcessorEditor::resized()
     loadPresetBtn.setBounds (S (1226, 217, 42, 32));
 
     // 左右 INPUT / OUTPUT 與迷你 GATE / LIMITER（原圖實測圓心）
-    input.setBounds      (S (38, 319, 66, 66));
-    gateOn.setBounds     (S (39, 692, 16, 16));
+    input.setBounds      (S (38, 344, 66, 66));
+    gateOn.setBounds     (S (39, 689, 16, 16));
     gateThresh.setBounds (S (38, 711, 34, 34));
 
-    output.setBounds   (S (1178, 319, 66, 66));
+    output.setBounds   (S (1175, 344, 66, 66));
     limOn.setBounds    (S (1210, 682, 16, 16));
     limCeil.setBounds  (S (1214, 712, 34, 34));
 
