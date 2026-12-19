@@ -396,11 +396,11 @@ void ThorAudioProcessorEditor::resized()
     loadPresetBtn.setBounds (S (1226, 217, 42, 32));
 
     // 左右 INPUT / OUTPUT 與迷你 GATE / LIMITER（原圖實測圓心）
-    input.setBounds      (S (37, 334, 66, 66));
+    input.setBounds      (S (37, 336, 66, 66));
     gateOn.setBounds     (S (39, 689, 16, 16));
     gateThresh.setBounds (S (38, 711, 34, 34));
 
-    output.setBounds   (S (1172, 334, 66, 66));
+    output.setBounds   (S (1172, 336, 66, 66));
     limOn.setBounds    (S (1210, 682, 16, 16));
     limCeil.setBounds  (S (1214, 712, 34, 34));
 
