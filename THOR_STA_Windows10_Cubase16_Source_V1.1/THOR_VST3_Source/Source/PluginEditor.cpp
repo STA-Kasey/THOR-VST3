@@ -310,7 +310,7 @@ void ThorAudioProcessorEditor::paint (juce::Graphics& g)
     drawLedMeter (g, { 77.0f * sx, 457.0f * sy, 19.0f * sx, 160.0f * sy }, processor.inputLevelR.load());
 
     // 右側 OUTPUT 空白凹槽（左 L 在左、右 R 在右，獨立雙條）
-    drawLedMeter (g, { 1181.0f * sx, 457.0f * sy, 19.0f * sx, 160.0f * sy }, processor.outputLevelL.load());
+    drawLedMeter (g, { 1183.0f * sx, 457.0f * sy, 19.0f * sx, 160.0f * sy }, processor.outputLevelL.load());
     drawLedMeter (g, { 1220.0f * sx, 457.0f * sy, 19.0f * sx, 160.0f * sy }, processor.outputLevelR.load());
 
     // 中央 GR 衰減表
