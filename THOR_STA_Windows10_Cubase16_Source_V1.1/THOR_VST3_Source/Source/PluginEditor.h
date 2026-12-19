@@ -75,13 +75,18 @@ public:
 
         if (on)
         {
-            g.setColour (juce::Colour (0xff43d7ff).withAlpha (0.50f));
-            g.fillEllipse (cx - ledSize * 1.15f, cy - ledSize * 1.15f, ledSize * 2.3f, ledSize * 2.3f);
-            g.setColour (juce::Colour (0xff7ef0ff));
-            g.fillEllipse (cx - ledSize * 0.5f, cy - ledSize * 0.5f, ledSize, ledSize);
+            float maxR = juce::jmin (bounds.getWidth(), bounds.getHeight()) * 0.48f;
+            juce::ColourGradient glow (juce::Colour (0xff7ef0ff), cx, cy,
+                                       juce::Colour (0xff43d7ff).withAlpha (0.0f), cx + maxR, cy, true);
+            g.setGradientFill (glow);
+            g.fillEllipse (cx - maxR, cy - maxR, maxR * 2.0f, maxR * 2.0f);
+
+            g.setColour (juce::Colour (0xffa6f6ff));
+            g.fillEllipse (cx - ledSize * 0.42f, cy - ledSize * 0.42f, ledSize * 0.84f, ledSize * 0.84f);
             g.setColour (juce::Colours::white);
-            g.fillEllipse (cx - ledSize * 0.2f, cy - ledSize * 0.2f, ledSize * 0.4f, ledSize * 0.4f);
+            g.fillEllipse (cx - ledSize * 0.18f, cy - ledSize * 0.18f, ledSize * 0.36f, ledSize * 0.36f);
         }
+
         else
         {
             g.setColour (juce::Colour (0xff070e15));
