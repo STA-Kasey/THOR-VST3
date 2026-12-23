@@ -260,8 +260,11 @@ void ThorAudioProcessor::updateFilters()
         // 1. 提高 Tone 最低與最高截止頻率，避免低頻悶糊、讓高頻解析度完全釋放
     float b1ToneFreq = 1200.0f + get("boost1tone") * 680.0f;         // 1,200 Hz ~ 8,000 Hz（通透不悶）
  //   float b1ToneFreq = 550.0f + get("boost1tone") * 465.0f;          // 550 Hz ~ 5,200 Hz
-    float b2ToneDb   = (get("boost2tone") - 5.0f) * 2.1f;            // -10.5 dB ~ +10.5 dB（中點 0dB，往右清脆透亮）
-    float b3BiteDb   = 1.5f + get("boost3tone") * 1.0f;              // +1.5 dB ~ +15.5 dB（整體亮感與推力明顯大於 Boost 2）
+    // 1. Tone 範圍：維持「3 > 2」的亮感階梯，但斜率更精準現代化
+    float b2ToneDb = (get("boost2tone") - 5.0f) * 2.2f;              // -11.0 dB ~ +11.0 dB
+    float b3BiteDb = 2.0f + get("boost3tone") * 1.15f;               // +2.0 dB ~ +13.5 dB（亮感與切弦推力穩穩大於 Boost 2）
+ //   float b2ToneDb   = (get("boost2tone") - 5.0f) * 2.1f;            // -10.5 dB ~ +10.5 dB（中點 0dB，往右清脆透亮）
+ //   float b3BiteDb   = 1.5f + get("boost3tone") * 1.0f;              // +1.5 dB ~ +15.5 dB（整體亮感與推力明顯大於 Boost 2）
 
     
     // 1. Tone 範圍重新調校（Boost 1 跨度加大，Boost 2 & 3 消除尖刺感）
@@ -330,6 +333,16 @@ void ThorAudioProcessor::updateFilters()
    //     b1Mid[c].coefficients = Coeffs::makePeakFilter (currentSampleRate, 780.0f, 1.3f, juce::Decibels::decibelsToGain(10.0f));
    //     b1Lp[c].coefficients  = Coeffs::makeLowPass (currentSampleRate, b1ToneFreq, 0.85f);
 
+        // 2. Boost 2（現代透明高速推子：收緊下盤至 165Hz，中頻上移至 1400Hz 消除老式肥厚感）
+        b2Hp[c].coefficients   = Coeffs::makeHighPass (currentSampleRate, 165.0f, 0.85f);
+        b2Mid[c].coefficients  = Coeffs::makePeakFilter (currentSampleRate, 1400.0f, 1.10f, juce::Decibels::decibelsToGain(5.0f));
+        b2Tone[c].coefficients = Coeffs::makeHighShelf (currentSampleRate, 2500.0f, 0.707f, juce::Decibels::decibelsToGain(b2ToneDb));
+
+        // 3. Boost 3（極限現代 Djent / Fortin 33 風格：250Hz 俐落低切 + 2950Hz 鋼弦撕裂咬合）
+        b3Hp[c].coefficients   = Coeffs::makeHighPass (currentSampleRate, 250.0f, 0.95f);
+        b3High[c].coefficients = Coeffs::makePeakFilter (currentSampleRate, 2950.0f, 1.05f, juce::Decibels::decibelsToGain(b3BiteDb));
+
+        
         // Boost 2: Klon Centaur Charge-Pump（2200Hz 玻璃光澤亮感，溫潤清脆）
         b2Hp[c].coefficients   = Coeffs::makeHighPass (currentSampleRate, 125.0f, 0.8f);
         b2Mid[c].coefficients  = Coeffs::makePeakFilter (currentSampleRate, 1150.0f, 1.2f, juce::Decibels::decibelsToGain(8.0f));
