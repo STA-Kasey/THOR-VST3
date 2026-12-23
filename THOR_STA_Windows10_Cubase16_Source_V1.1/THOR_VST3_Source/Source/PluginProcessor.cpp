@@ -355,7 +355,7 @@ void ThorAudioProcessor::updateFilters()
 
         // 2. 音箱 EQ：切空 420Hz 盒子泥濘感，強化 2.6kHz 粗暴高頻咬合
       //  ampLow[c].coefficients = Coeffs::makePeakFilter (currentSampleRate, 100.0f, 0.90f, juce::Decibels::decibelsToGain(lowDb));
-        ampLow[c].coefficients = Coeffs::makePeakFilter (currentSampleRate, 80.0f, 1.0f, juce::Decibels::decibelsToGain(lowDb));
+        ampLow[c].coefficients = Coeffs::makePeakFilter (currentSampleRate, 100.0f, 1.0f, juce::Decibels::decibelsToGain(lowDb));
       //  ampLow[c].coefficients       = Coeffs::makeLowShelf (currentSampleRate, 95.0f, 1.4f, juce::Decibels::decibelsToGain(lowDb));
         ampMid[c].coefficients       = Coeffs::makePeakFilter (currentSampleRate, 420.0f, 1.25f, juce::Decibels::decibelsToGain(midDb));
       // 將 High 改為 2500Hz 寬頻峰值（推高時只強化中高頻咬合，不會把 5kHz 以上超高頻推爆）
