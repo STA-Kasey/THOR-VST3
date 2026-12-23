@@ -616,7 +616,7 @@ void ThorAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::M
 
         for (int n = 0; n < numSamples; ++n)
         {
-            float s = ampPres[c].processSample (ampHigh[c].processSample (ampMid[c].processSample (ampLow[c].processSample (x[n]))));
+            float s = ampHigh[c].processSample (ampMid[c].processSample (ampLow[c].processSample (x[n])));
 
             // 1. 動態電源下垂（大力刷弦時微幅壓縮並迅速回彈）
             float level = std::abs (s);
@@ -634,7 +634,7 @@ void ThorAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::M
             prevS = transformerLow;
             tubeOut += transformerLow * (0.14f * masterNorm);
 
-            s = ampResonance[c].processSample (tubeOut * masterNorm * powerAmpCompensate * 1.55f);
+            s = ampPres[c].processSample (ampResonance[c].processSample (tubeOut * masterNorm * powerAmpCompensate * 1.55f));
 
             if (cabOn && !useConvolution)
                 s = micFilter[c].processSample (cabLp[c].processSample (cabDip[c].processSample (cabRes[c].processSample (cabHp[c].processSample (s)))));
