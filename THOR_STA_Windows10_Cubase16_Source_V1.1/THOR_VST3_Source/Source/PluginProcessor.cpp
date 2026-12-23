@@ -284,20 +284,22 @@ void ThorAudioProcessor::updateFilters()
 //    float lowDb  = (get("low") - 5.0f) * 2.8f;
     //float midDb  = (get("mid") - 5.0f) * 2.6f;
     //float highDb = (get("high") - 5.0f) * 2.8f;
-     // 1. 中頻 (Mid) 與 高頻 (High)：把原本刻度 8.0 的強度設為新最大值 (10.0)
-    float midDb  = (get ("mid") - 5.0f) * 1.50f;
-    float highDb = (get ("high") - 5.0f) * 1.50f;
-    
-    // 2. 低頻 (Low)、極高頻 (Presence)、極低頻 (Resonance)：最大上限完全不變，但中間常用區微調細膩度提升 2 倍
+        // 共用 S 型細膩曲線：中間常用區平緩好微調，兩端精準達到設定的最大 dB
     auto fineCurve = [] (float knobVal, float maxDb) {
         float norm = (knobVal - 5.0f) * 0.2f; // 轉換為 -1.0 到 +1.0
-        float shaped = 0.45f * norm + 0.55f * (norm * norm * norm); // 中間平緩細膩，兩端保留 100% 最大推力
+        float shaped = 0.45f * norm + 0.55f * (norm * norm * norm);
         return shaped * maxDb;
     };
 
-    float lowDb  = fineCurve (get ("low"), 12.0f);        // 上限維持原本 ±12.0 dB
-    float presDb = fineCurve (get ("presence"), 12.0f);   // 上限維持原本 ±12.0 dB
-    float resDb  = fineCurve (get ("resonance"), 12.0f);  // 上限維持原本 ±12.0 dB
+    // 中頻與高頻：套用 S 型曲線 + 上限鎖定為原本刻度 8.0 的強度 (±7.5 dB)
+    float midDb  = fineCurve (get ("mid"), 7.5f);
+    float highDb = fineCurve (get ("high"), 7.5f);
+
+    // 低頻、極高頻、極低頻：套用 S 型曲線 + 保留原本最大上限 (±12.0 dB)
+    float lowDb  = fineCurve (get ("low"), 12.0f);
+    float presDb = fineCurve (get ("presence"), 12.0f);
+    float resDb  = fineCurve (get ("resonance"), 12.0f);
+
 
     
 //    float presDb = (get("presence") - 5.0f) * 3.0f;
