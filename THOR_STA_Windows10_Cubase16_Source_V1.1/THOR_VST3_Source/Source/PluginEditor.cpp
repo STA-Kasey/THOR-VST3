@@ -398,11 +398,11 @@ void ThorAudioProcessorEditor::resized()
     // 左右 INPUT / OUTPUT 與迷你 GATE / LIMITER（原圖實測圓心）
     input.setBounds      (S (37, 336, 66, 66));
     gateOn.setBounds     (S (39, 689, 16, 16));
-    gateThresh.setBounds (S (38, 711, 34, 34));
+    gateThresh.setBounds (S (38, 712, 34, 34));
 
-    output.setBounds   (S (1172, 336, 66, 66));
+    output.setBounds   (S (1174, 336, 66, 66));
     limOn.setBounds    (S (1210, 682, 16, 16));
-    limCeil.setBounds  (S (1214, 712, 34, 34));
+    limCeil.setBounds  (S (1212, 711, 34, 34));
 
     // 01 COMPRESSOR（原圖實測圓心）
     compon.setBounds (S (292, 524, 86, 24));
@@ -414,21 +414,21 @@ void ThorAudioProcessorEditor::resized()
     co.setBounds     (S (421, 431, 58, 58));
 
     // 02 PEDALS（原圖實測圓心：三顆踏板共 9 顆旋鈕 + 6 顆燈珠）
-    b1d.setBounds    (S (660, 328, 34, 34));
-    b1t.setBounds    (S (700, 328, 34, 34));
-    b1l.setBounds    (S (738, 328, 34, 34));
+    b1d.setBounds    (S (658, 326, 34, 34));
+    b1t.setBounds    (S (698, 326, 34, 34));
+    b1l.setBounds    (S (737, 326, 34, 34));
     b1on.setBounds   (S (684, 498, 22, 22));
     b1ring.setBounds (S (696, 435, 34, 34));
 
-    b2d.setBounds    (S (830, 328, 34, 34));
-    b2t.setBounds    (S (869, 328, 34, 34));
-    b2l.setBounds    (S (910, 328, 34, 34));
+    b2d.setBounds    (S (829, 326, 34, 34));
+    b2t.setBounds    (S (868, 326, 34, 34));
+    b2l.setBounds    (S (909, 326, 34, 34));
     b2on.setBounds   (S (853, 498, 22, 22));
     b2ring.setBounds (S (868, 435, 34, 34));
 
-    b3d.setBounds    (S (1000, 328, 34, 34));
-    b3t.setBounds    (S (1037, 328, 34, 34));
-    b3l.setBounds    (S (1075, 328, 34, 34));
+    b3d.setBounds    (S (998, 326, 34, 34));
+    b3t.setBounds    (S (1036, 326, 34, 34));
+    b3l.setBounds    (S (1075, 326, 34, 34));
     b3on.setBounds   (S (1022, 498, 22, 22));
     b3ring.setBounds (S (1039, 435, 34, 34));
 
