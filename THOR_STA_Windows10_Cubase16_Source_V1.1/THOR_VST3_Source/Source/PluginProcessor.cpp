@@ -256,9 +256,9 @@ void ThorAudioProcessor::updateFilters()
     if (currentSampleRate <= 0) return;
     double osRate = currentSampleRate * 4.0;
 
-    float b1ToneFreq = 1400.0f + get("boost1tone") * 500.0f;
-    float b2ToneDb   = (get("boost2tone") - 5.0f) * 4.0f;
-    float b3BiteDb   = 3.5f + get("boost3tone") * 1.6f;
+    float b1ToneFreq = 1400.0f + get("boost1tone") * 550.0f;
+    float b2ToneDb   = (get("boost2tone") - 5.0f) * 3.7f;
+    float b3BiteDb   = 5.0f + get("boost3tone") * 1.3f;
     //float b1ToneFreq = 1500.0f + get("boost1tone") * 420.0f;
     //float b2ToneDb   = (get("boost2tone") - 5.0f) * 3.2f;
     //float b3BiteDb   = 5.0f + get("boost3tone") * 1.3f;
@@ -291,13 +291,13 @@ void ThorAudioProcessor::updateFilters()
     {
         // TS808 Silicon Diode Clipping EQ (720Hz +13dB Mid Hump)
         b1Hp[c].coefficients  = Coeffs::makeHighPass (currentSampleRate, 175.0f, 0.9f);
-        b1Mid[c].coefficients = Coeffs::makePeakFilter (currentSampleRate, 780.0f, 1.4f, juce::Decibels::decibelsToGain(13.0f));
+        b1Mid[c].coefficients = Coeffs::makePeakFilter (currentSampleRate, 780.0f, 1.4f, juce::Decibels::decibelsToGain(15.0f));
         b1Lp[c].coefficients  = Coeffs::makeLowPass (currentSampleRate, b1ToneFreq, 0.707f);
 
         // Klon Centaur Charge-Pump + Germanium Diode EQ (1.1kHz +12dB Glass Bite)
         b2Hp[c].coefficients   = Coeffs::makeHighPass (currentSampleRate, 125.0f, 0.8f);
-        b2Mid[c].coefficients  = Coeffs::makePeakFilter (currentSampleRate, 1200.0f, 1.3f, juce::Decibels::decibelsToGain(13.0f));
-        b2Tone[c].coefficients = Coeffs::makeHighShelf (currentSampleRate, 1900.0f, 1.2f, juce::Decibels::decibelsToGain(b2ToneDb));
+        b2Mid[c].coefficients  = Coeffs::makePeakFilter (currentSampleRate, 1300.0f, 1.3f, juce::Decibels::decibelsToGain(15.0f));
+        b2Tone[c].coefficients = Coeffs::makeHighShelf (currentSampleRate, 1900.0f, 1.0f, juce::Decibels::decibelsToGain(b2ToneDb));
 
         // Fortin Grind / TC Bipolar Transistor Boost (280Hz Tight Cut + 2.4kHz Chainsaw +15dB)
         b3Hp[c].coefficients   = Coeffs::makeHighPass (currentSampleRate, 280.0f, 1.1f);
@@ -317,7 +317,8 @@ void ThorAudioProcessor::updateFilters()
         ampLow[c].coefficients       = Coeffs::makeLowShelf (currentSampleRate, 125.0f, 1.8f, juce::Decibels::decibelsToGain(lowDb));
         ampMid[c].coefficients       = Coeffs::makePeakFilter (currentSampleRate, 650.0f, 0.7f, juce::Decibels::decibelsToGain(midDb));
         ampHigh[c].coefficients      = Coeffs::makeHighShelf (currentSampleRate, 2200.0f, 0.75f, juce::Decibels::decibelsToGain(highDb));
-        ampPres[c].coefficients      = Coeffs::makeHighShelf (currentSampleRate, 6600.0f, 0.85f, juce::Decibels::decibelsToGain(presDb));
+        ampPres[c].coefficients      = Coeffs::makeHighShelf (currentSampleRate, 55000.0f, 0.85f, juce::Decibels::decibelsToGain(presDb));
+        //ampPres[c].coefficients      = Coeffs::makeHighShelf (currentSampleRate, 6600.0f, 0.85f, juce::Decibels::decibelsToGain(presDb));
         ampResonance[c].coefficients = Coeffs::makePeakFilter (currentSampleRate, 80.0f, 1.4f, juce::Decibels::decibelsToGain(resDb));
 
         cabHp[c].coefficients     = Coeffs::makeHighPass (currentSampleRate, 75.0f, 0.85f);
