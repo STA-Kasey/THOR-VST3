@@ -314,10 +314,10 @@ void ThorAudioProcessor::updateFilters()
         //stage3Lp[c].coefficients = Coeffs::makeLowPass (osRate, 8500.0f, 0.707f);
 
         //ampLow[c].coefficients       = Coeffs::makeLowShelf (currentSampleRate, 125.0f, 0.75f, juce::Decibels::decibelsToGain(lowDb));
-        ampLow[c].coefficients       = Coeffs::makeLowShelf (currentSampleRate, 125.0f, 1.8f, juce::Decibels::decibelsToGain(lowDb));
-        ampMid[c].coefficients       = Coeffs::makePeakFilter (currentSampleRate, 650.0f, 0.7f, juce::Decibels::decibelsToGain(midDb));
-        ampHigh[c].coefficients      = Coeffs::makeHighShelf (currentSampleRate, 2200.0f, 0.75f, juce::Decibels::decibelsToGain(highDb));
-        ampPres[c].coefficients      = Coeffs::makeHighShelf (currentSampleRate, 55000.0f, 0.85f, juce::Decibels::decibelsToGain(presDb));
+        ampLow[c].coefficients       = Coeffs::makeLowShelf (currentSampleRate, 100.0f, 1.8f, juce::Decibels::decibelsToGain(lowDb));
+        ampMid[c].coefficients       = Coeffs::makePeakFilter (currentSampleRate, 450.0f, 0.7f, juce::Decibels::decibelsToGain(midDb));
+        ampHigh[c].coefficients      = Coeffs::makeHighShelf (currentSampleRate, 2300.0f, 0.75f, juce::Decibels::decibelsToGain(highDb));
+        ampPres[c].coefficients      = Coeffs::makeHighShelf (currentSampleRate, 52000.0f, 0.85f, juce::Decibels::decibelsToGain(presDb));
         //ampPres[c].coefficients      = Coeffs::makeHighShelf (currentSampleRate, 6600.0f, 0.85f, juce::Decibels::decibelsToGain(presDb));
         ampResonance[c].coefficients = Coeffs::makePeakFilter (currentSampleRate, 80.0f, 1.4f, juce::Decibels::decibelsToGain(resDb));
 
