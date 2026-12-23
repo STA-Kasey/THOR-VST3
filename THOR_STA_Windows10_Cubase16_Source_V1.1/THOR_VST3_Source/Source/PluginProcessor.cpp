@@ -16,7 +16,7 @@ ThorAudioProcessor::APVTS::ParameterLayout ThorAudioProcessor::createParameterLa
     APVTS::ParameterLayout l;
     // All knobs default to exact 12 o'clock (50% normalized position)
     l.add(pFloat("input", "Input", -60.0f, 60.0f, 0.0f, " dB"));
-    l.add(pFloat("output", "Output (Clean)", -60.0f, 60.0f, 0.0f, " dB"));
+    l.add(pFloat("output", "Output (Clean)", -6.0f, 6.0f, 0.0f, " dB"));
     l.add(pBool("gateon", "Noise Gate On", false));
     l.add (pFloat ("gatethresh", "Gate Threshold", -90.0f, 0.0f, -60.0f, " dB"));
     l.add (pFloat ("limceil",    "Limiter Ceiling", -6.0f, 0.0f, -0.1f, " dB"));
@@ -256,13 +256,19 @@ void ThorAudioProcessor::updateFilters()
     if (currentSampleRate <= 0) return;
     double osRate = currentSampleRate * 4.0;
 
+     // 1. Tone 範圍設定：三顆各自的變動中心完全錯開
+    float b1ToneFreq = 1100.0f + get("boost1tone") * 650.0f;         // 1,100 Hz ~ 7,600 Hz
+    float b2ToneDb   = (get("boost2tone") - 5.0f) * 2.4f;            // -12.0 dB ~ +12.0 dB
+    float b3BiteDb   = 3.0f + get("boost3tone") * 1.3f;              // +3.0 dB ~ +16.0 dB（亮感與撕裂度明顯 > Boost 2）
+
+    
         // 1. Tone 範圍設定：Boost 1 寬頻暗亮變化，Boost 2 清脆亮感，Boost 3 更強烈的銳利亮感 (3 > 2)
         // 1. 提高 Tone 最低與最高截止頻率，避免低頻悶糊、讓高頻解析度完全釋放
-    float b1ToneFreq = 1200.0f + get("boost1tone") * 680.0f;         // 1,200 Hz ~ 8,000 Hz（通透不悶）
+///    float b1ToneFreq = 1200.0f + get("boost1tone") * 680.0f;         // 1,200 Hz ~ 8,000 Hz（通透不悶）
  //   float b1ToneFreq = 550.0f + get("boost1tone") * 465.0f;          // 550 Hz ~ 5,200 Hz
     // 1. Tone 範圍：維持「3 > 2」的亮感階梯，但斜率更精準現代化
-    float b2ToneDb = (get("boost2tone") - 5.0f) * 2.2f;              // -11.0 dB ~ +11.0 dB
-    float b3BiteDb = 2.0f + get("boost3tone") * 1.15f;               // +2.0 dB ~ +13.5 dB（亮感與切弦推力穩穩大於 Boost 2）
+///    float b2ToneDb = (get("boost2tone") - 5.0f) * 2.2f;              // -11.0 dB ~ +11.0 dB
+///    float b3BiteDb = 2.0f + get("boost3tone") * 1.15f;               // +2.0 dB ~ +13.5 dB（亮感與切弦推力穩穩大於 Boost 2）
  //   float b2ToneDb   = (get("boost2tone") - 5.0f) * 2.1f;            // -10.5 dB ~ +10.5 dB（中點 0dB，往右清脆透亮）
  //   float b3BiteDb   = 1.5f + get("boost3tone") * 1.0f;              // +1.5 dB ~ +15.5 dB（整體亮感與推力明顯大於 Boost 2）
 
@@ -325,22 +331,37 @@ void ThorAudioProcessor::updateFilters()
     {
 
                 // Boost 1: TS808 Silicon Diode Clipping EQ
+
+        // 2. Boost 1【厚實中頻拳擊感 / Modern 808X】：保留較多低頻下盤 (145Hz) + 880Hz 飽滿中頻推力
+    b1Hp[c].coefficients  = Coeffs::makeHighPass (currentSampleRate, 145.0f, 0.85f);
+    b1Mid[c].coefficients = Coeffs::makePeakFilter (currentSampleRate, 880.0f, 1.15f, juce::Decibels::decibelsToGain(7.5f));
+    b1Lp[c].coefficients  = Coeffs::makeLowPass (currentSampleRate, b1ToneFreq, 0.707f);
+
+    // 3. Boost 2【透明清脆解析度 / Modern Klon】：收緊低頻至 200Hz + 1650Hz 清脆撥弦顆粒 + 2600Hz 空氣亮感
+    b2Hp[c].coefficients   = Coeffs::makeHighPass (currentSampleRate, 200.0f, 0.90f);
+    b2Mid[c].coefficients  = Coeffs::makePeakFilter (currentSampleRate, 1650.0f, 1.15f, juce::Decibels::decibelsToGain(6.5f));
+    b2Tone[c].coefficients = Coeffs::makeHighShelf (currentSampleRate, 2600.0f, 0.707f, juce::Decibels::decibelsToGain(b2ToneDb));
+
+    // 4. Boost 3【極限降弦手術刀 / Fortin 33】：激進 290Hz 低切 + 3200Hz 鋼弦金屬撕裂咬合
+    b3Hp[c].coefficients   = Coeffs::makeHighPass (currentSampleRate, 290.0f, 1.00f);
+    b3High[c].coefficients = Coeffs::makePeakFilter (currentSampleRate, 3200.0f, 1.10f, juce::Decibels::decibelsToGain(b3BiteDb));
+        
         // 2. 現代化 OD808X / Precision Drive 曲線：低切 195Hz、中頻上移至 950Hz 並降低凸起消除鼻音
-        b1Hp[c].coefficients  = Coeffs::makeHighPass (currentSampleRate, 195.0f, 0.85f);
-        b1Mid[c].coefficients = Coeffs::makePeakFilter (currentSampleRate, 950.0f, 1.05f, juce::Decibels::decibelsToGain(5.5f));
-        b1Lp[c].coefficients  = Coeffs::makeLowPass (currentSampleRate, b1ToneFreq, 0.707f);
+  ///      b1Hp[c].coefficients  = Coeffs::makeHighPass (currentSampleRate, 195.0f, 0.85f);
+  ///      b1Mid[c].coefficients = Coeffs::makePeakFilter (currentSampleRate, 950.0f, 1.05f, juce::Decibels::decibelsToGain(5.5f));
+  ///      b1Lp[c].coefficients  = Coeffs::makeLowPass (currentSampleRate, b1ToneFreq, 0.707f);
    //     b1Hp[c].coefficients  = Coeffs::makeHighPass (currentSampleRate, 175.0f, 0.9f);
    //     b1Mid[c].coefficients = Coeffs::makePeakFilter (currentSampleRate, 780.0f, 1.3f, juce::Decibels::decibelsToGain(10.0f));
    //     b1Lp[c].coefficients  = Coeffs::makeLowPass (currentSampleRate, b1ToneFreq, 0.85f);
 
         // 2. Boost 2（現代透明高速推子：收緊下盤至 165Hz，中頻上移至 1400Hz 消除老式肥厚感）
-        b2Hp[c].coefficients   = Coeffs::makeHighPass (currentSampleRate, 165.0f, 0.85f);
-        b2Mid[c].coefficients  = Coeffs::makePeakFilter (currentSampleRate, 1400.0f, 1.10f, juce::Decibels::decibelsToGain(5.0f));
-        b2Tone[c].coefficients = Coeffs::makeHighShelf (currentSampleRate, 2500.0f, 0.707f, juce::Decibels::decibelsToGain(b2ToneDb));
+   ///     b2Hp[c].coefficients   = Coeffs::makeHighPass (currentSampleRate, 165.0f, 0.85f);
+   ///     b2Mid[c].coefficients  = Coeffs::makePeakFilter (currentSampleRate, 1400.0f, 1.10f, juce::Decibels::decibelsToGain(5.0f));
+   ///     b2Tone[c].coefficients = Coeffs::makeHighShelf (currentSampleRate, 2500.0f, 0.707f, juce::Decibels::decibelsToGain(b2ToneDb));
 
         // 3. Boost 3（極限現代 Djent / Fortin 33 風格：250Hz 俐落低切 + 2950Hz 鋼弦撕裂咬合）
-        b3Hp[c].coefficients   = Coeffs::makeHighPass (currentSampleRate, 250.0f, 0.95f);
-        b3High[c].coefficients = Coeffs::makePeakFilter (currentSampleRate, 2950.0f, 1.05f, juce::Decibels::decibelsToGain(b3BiteDb));
+   ///     b3Hp[c].coefficients   = Coeffs::makeHighPass (currentSampleRate, 250.0f, 0.95f);
+   ///     b3High[c].coefficients = Coeffs::makePeakFilter (currentSampleRate, 2950.0f, 1.05f, juce::Decibels::decibelsToGain(b3BiteDb));
 
         
         // Boost 2: Klon Centaur Charge-Pump（2200Hz 玻璃光澤亮感，溫潤清脆）
