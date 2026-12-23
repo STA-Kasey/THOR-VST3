@@ -374,7 +374,8 @@ void ThorAudioProcessor::updateFilters()
       //  ampLow[c].coefficients = Coeffs::makePeakFilter (currentSampleRate, 100.0f, 0.90f, juce::Decibels::decibelsToGain(lowDb));
         ampLow[c].coefficients = Coeffs::makePeakFilter (currentSampleRate, 100.0f, 1.0f, juce::Decibels::decibelsToGain(lowDb));
       //  ampLow[c].coefficients       = Coeffs::makeLowShelf (currentSampleRate, 95.0f, 1.4f, juce::Decibels::decibelsToGain(lowDb));
-        ampMid[c].coefficients       = Coeffs::makePeakFilter (currentSampleRate, 420.0f, 1.25f, juce::Decibels::decibelsToGain(midDb));
+      //  ampMid[c].coefficients       = Coeffs::makePeakFilter (currentSampleRate, 420.0f, 1.25f, juce::Decibels::decibelsToGain(midDb));
+        ampMid[c].coefficients = Coeffs::makePeakFilter (currentSampleRate, 420.0f, 1.55f, juce::Decibels::decibelsToGain(midDb));
       // 將 High 改為 2500Hz 寬頻峰值（推高時只強化中高頻咬合，不會把 5kHz 以上超高頻推爆）
         ampHigh[c].coefficients = Coeffs::makePeakFilter (currentSampleRate, 2500.0f, 0.70f, juce::Decibels::decibelsToGain(highDb));
 
