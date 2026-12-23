@@ -348,18 +348,28 @@ void ThorAudioProcessor::updateFilters()
         preEqLp[c].coefficients   = Coeffs::makeLowPass (currentSampleRate, preLpFreq, 0.707f);
         preEqPeak[c].coefficients = Coeffs::makePeakFilter (currentSampleRate, prePeakFreq, prePeakQ, prePeakGain);
 
-        stage1Hp[c].coefficients = Coeffs::makeHighPass (osRate, 95.0f, 0.80f);
-        stage3Lp[c].coefficients = Coeffs::makeLowPass (osRate, 9200.0f, 0.75f);
+                // 1. 破音級間：提高低切至 145Hz（Q=0.95 產生緊實低頻彈力），放寬高頻至 11.5kHz 保留金屬擦弦聲
+        stage1Hp[c].coefficients = Coeffs::makeHighPass (osRate, 145.0f, 0.95f);
+        stage3Lp[c].coefficients = Coeffs::makeLowPass (osRate, 11500.0f, 0.707f);
+
+        // 2. 音箱 EQ：切空 420Hz 盒子泥濘感，強化 2.6kHz 粗暴高頻咬合
+        ampLow[c].coefficients       = Coeffs::makeLowShelf (currentSampleRate, 95.0f, 1.4f, juce::Decibels::decibelsToGain(lowDb));
+        ampMid[c].coefficients       = Coeffs::makePeakFilter (currentSampleRate, 420.0f, 1.25f, juce::Decibels::decibelsToGain(midDb));
+        ampHigh[c].coefficients      = Coeffs::makeHighShelf (currentSampleRate, 2600.0f, 0.85f, juce::Decibels::decibelsToGain(highDb));
+        ampPres[c].coefficients      = Coeffs::makeHighShelf (currentSampleRate, 5500.0f, 0.90f, juce::Decibels::decibelsToGain(presDb));
+
+    //    stage1Hp[c].coefficients = Coeffs::makeHighPass (osRate, 95.0f, 0.80f);
+    //    stage3Lp[c].coefficients = Coeffs::makeLowPass (osRate, 9200.0f, 0.75f);
 
         //stage1Hp[c].coefficients = Coeffs::makeHighPass (osRate, 60.0f, 0.707f);
         //stage3Lp[c].coefficients = Coeffs::makeLowPass (osRate, 8500.0f, 0.707f);
 
-        //ampLow[c].coefficients       = Coeffs::makeLowShelf (currentSampleRate, 125.0f, 0.75f, juce::Decibels::decibelsToGain(lowDb));
-        ampLow[c].coefficients       = Coeffs::makeLowShelf (currentSampleRate, 100.0f, 1.8f, juce::Decibels::decibelsToGain(lowDb));
-        ampMid[c].coefficients       = Coeffs::makePeakFilter (currentSampleRate, 450.0f, 0.85f, juce::Decibels::decibelsToGain(midDb));
-        ampHigh[c].coefficients      = Coeffs::makeHighShelf (currentSampleRate, 2300.0f, 0.75f, juce::Decibels::decibelsToGain(highDb));
-        ampPres[c].coefficients      = Coeffs::makeHighShelf (currentSampleRate, 52000.0f, 0.85f, juce::Decibels::decibelsToGain(presDb));
-        //ampPres[c].coefficients      = Coeffs::makeHighShelf (currentSampleRate, 6600.0f, 0.85f, juce::Decibels::decibelsToGain(presDb));
+//        //ampLow[c].coefficients       = Coeffs::makeLowShelf (currentSampleRate, 125.0f, 0.75f, juce::Decibels::decibelsToGain(lowDb));
+//        ampLow[c].coefficients       = Coeffs::makeLowShelf (currentSampleRate, 100.0f, 1.8f, juce::Decibels::decibelsToGain(lowDb));
+//        ampMid[c].coefficients       = Coeffs::makePeakFilter (currentSampleRate, 450.0f, 0.85f, juce::Decibels::decibelsToGain(midDb));
+//        ampHigh[c].coefficients      = Coeffs::makeHighShelf (currentSampleRate, 2300.0f, 0.75f, juce::Decibels::decibelsToGain(highDb));
+ //       ampPres[c].coefficients      = Coeffs::makeHighShelf (currentSampleRate, 52000.0f, 0.85f, juce::Decibels::decibelsToGain(presDb));
+  //      //ampPres[c].coefficients      = Coeffs::makeHighShelf (currentSampleRate, 6600.0f, 0.85f, juce::Decibels::decibelsToGain(presDb));
         ampResonance[c].coefficients = Coeffs::makePeakFilter (currentSampleRate, 80.0f, 1.4f, juce::Decibels::decibelsToGain(resDb));
 
         cabHp[c].coefficients     = Coeffs::makeHighPass (currentSampleRate, 75.0f, 0.85f);
@@ -559,7 +569,7 @@ void ThorAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::M
     gateOpenState.store (anyGateOpen);
     compGrDb.store (maxGrDb);
 
-    // 4. 4x Oversampled Brutal 888 Tube Preamp
+    // 4. 4x Oversampled Gojira-Style Aggressive High-Gain Preamp
     juce::dsp::AudioBlock<float> baseBlock (buffer);
     auto osBlock = oversampler->processSamplesUp (baseBlock);
     const int osSamples = (int) osBlock.getNumSamples();
@@ -567,24 +577,30 @@ void ThorAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::M
     for (int c = 0; c < juce::jmin (2, (int) osBlock.getNumChannels()); ++c)
     {
         auto* x = osBlock.getChannelPointer (c);
+        float prevIn = 0.0f;
         for (int n = 0; n < osSamples; ++n)
         {
-            float s = x[n] * stage1Drive;
-            s = (s >= 0.0f) ? std::tanh (s * 1.30f) : std::tanh (s * 0.80f);
-            //s = (s >= 0.0f) ? std::tanh (s * 1.15f) : std::tanh (s * 0.85f);
+            // 預強調撥弦瞬間的高頻金屬撞擊感（String Clank Pre-Emphasis）
+            float clankBoost = (x[n] - prevIn) * 0.65f;
+            prevIn = x[n];
+            float s = (x[n] + clankBoost) * stage1Drive;
+
+            // 第一級：強不對稱削波（產生豐富奇偶次金屬泛音）
+            s = (s >= 0.0f) ? std::tanh (s * 1.50f) : std::tanh (s * 0.65f);
             s = stage1Hp[c].processSample (s) * stage2Drive;
-            s = (2.0f / juce::MathConstants<float>::pi) * std::atan (s * 1.95f);
-            //s = (2.0f / juce::MathConstants<float>::pi) * std::atan (s * 1.65f);
+
+            // 第二級：高斜率電晶體/冷偏壓削波（切開低頻糊感）
+            s = (2.0f / juce::MathConstants<float>::pi) * std::atan (s * 2.35f);
             s *= stage3Drive;
-            float hardClipped = juce::jlimit (-0.88f, 0.88f, s * 1.75f);
-            //float hardClipped = juce::jlimit (-0.95f, 0.95f, s * 1.5f);
-            s = 0.80f * hardClipped + 0.20f * std::tanh (s * 2.0f);
-            //s = 0.65f * hardClipped + 0.35f * std::tanh (s * 1.7f);
-            s = stage3Lp[c].processSample (std::tanh (s * 1.45f)) * preampMakeup;
-            //s = stage3Lp[c].processSample (std::tanh (s * 1.35f)) * preampMakeup;
+
+            // 第三級：高比例硬削波（極度粗暴顆粒感）
+            float hardClipped = juce::jlimit (-0.78f, 0.78f, s * 2.10f);
+            s = 0.88f * hardClipped + 0.12f * std::tanh (s * 2.2f);
+            s = stage3Lp[c].processSample (s) * preampMakeup;
             x[n] = s;
         }
     }
+
     oversampler->processSamplesDown (baseBlock);
 
         // 5. Tone Stack & Tube Power Amp (Push-Pull Saturation + Dynamic Sag + Transformer Punch)
