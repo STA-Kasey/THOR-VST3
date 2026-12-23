@@ -283,7 +283,8 @@ void ThorAudioProcessor::updateFilters()
 
     float lowDb  = (get("low") - 5.0f) * 2.8f;
     float midDb  = (get("mid") - 5.0f) * 2.6f;
-    float highDb = (get("high") - 5.0f) * 2.8f;
+    //float highDb = (get("high") - 5.0f) * 2.8f;
+    float highDb = (get("high") - 5.0f) * 1.50f;  // 原本滿格時為 +12.0 dB，8.0 時為 +7.5 dB
     float presDb = (get("presence") - 5.0f) * 3.0f;
     float resDb  = (get("resonance") - 5.0f) * 2.8f;
 
