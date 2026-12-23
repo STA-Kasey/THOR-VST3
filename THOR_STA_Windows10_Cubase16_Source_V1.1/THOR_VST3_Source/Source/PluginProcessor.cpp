@@ -431,20 +431,38 @@ void ThorAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::M
     const float compMix = get ("compmix") * 0.01f;
     const float compOut = juce::Decibels::decibelsToGain (get ("compout"));
 
-    // High-Gain Circuit Pedals (TS808 Silicon, Klon Germanium, Fortin Bipolar)
+    // High-Gain Circuit Pedals (從 1.0x 純淨推力到高飽和削波，讓 Drive 旋鈕 0~10 變化極度明顯)
     const bool b1 = get ("boost1on") > 0.5f;
-    const float b1Drive = 2.8f + get ("boost1drive") * 2.2f;
-    const float b1Lvl = juce::Decibels::decibelsToGain ((get ("boost1level") - 2.5f) * 3.5f); // Up to +26 dB
+    const float b1Norm = get ("boost1drive") * 0.1f;
+    const float b1Drive = 1.0f + std::pow (b1Norm, 1.6f) * 28.0f;
+    const float b1Lvl = juce::Decibels::decibelsToGain ((get ("boost1level") - 2.5f) * 3.5f);
 
     const bool b2 = get ("boost2on") > 0.5f;
     const float b2NormDrive = get ("boost2drive") * 0.1f;
-    const float b2CleanRatio = 1.0f - (b2NormDrive * 0.6f);
-    const float b2DirtGain = 3.5f + b2NormDrive * 18.0f;
-    const float b2Lvl = juce::Decibels::decibelsToGain ((get ("boost2level") - 2.5f) * 3.7f); // Up to +28 dB
+    const float b2CleanRatio = 1.0f - (b2NormDrive * 0.85f);
+    const float b2DirtGain = 1.0f + std::pow (b2NormDrive, 1.5f) * 24.0f;
+    const float b2Lvl = juce::Decibels::decibelsToGain ((get ("boost2level") - 2.5f) * 3.7f);
 
     const bool b3 = get ("boost3on") > 0.5f;
-    const float b3Drive = 2.2f + get ("boost3drive") * 1.6f;
-    const float b3Lvl = juce::Decibels::decibelsToGain ((get ("boost3level") - 2.0f) * 4.0f); // Up to +32 dB
+    const float b3Norm = get ("boost3drive") * 0.1f;
+    const float b3Drive = 1.0f + std::pow (b3Norm, 1.6f) * 22.0f;
+    const float b3Lvl = juce::Decibels::decibelsToGain ((get ("boost3level") - 2.0f) * 4.0f);
+
+    
+//    High-Gain Circuit Pedals (TS808 Silicon, Klon Germanium, Fortin Bipolar)
+//    const bool b1 = get ("boost1on") > 0.5f;
+//    const float b1Drive = 2.8f + get ("boost1drive") * 2.2f;
+//    const float b1Lvl = juce::Decibels::decibelsToGain ((get ("boost1level") - 2.5f) * 3.5f); // Up to +26 dB
+
+//    const bool b2 = get ("boost2on") > 0.5f;
+//    const float b2NormDrive = get ("boost2drive") * 0.1f;
+//    const float b2CleanRatio = 1.0f - (b2NormDrive * 0.6f);
+//    const float b2DirtGain = 3.5f + b2NormDrive * 18.0f;
+//    const float b2Lvl = juce::Decibels::decibelsToGain ((get ("boost2level") - 2.5f) * 3.7f); // Up to +28 dB
+
+//    const bool b3 = get ("boost3on") > 0.5f;
+//    const float b3Drive = 2.2f + get ("boost3drive") * 1.6f;
+//    const float b3Lvl = juce::Decibels::decibelsToGain ((get ("boost3level") - 2.0f) * 4.0f); // Up to +32 dB
 
     // Pre-EQ Mix & Master Level (+/- 48 dB controls Dry+Wet combined signal)
     const float preWetMix = get ("premix") * 0.01f;
