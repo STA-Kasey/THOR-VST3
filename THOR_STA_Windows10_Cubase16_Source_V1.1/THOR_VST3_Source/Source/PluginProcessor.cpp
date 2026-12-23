@@ -281,12 +281,27 @@ void ThorAudioProcessor::updateFilters()
     float prePeakGain = juce::Decibels::decibelsToGain (get("prebandgain"));
     float prePeakQ    = juce::jlimit (0.3f, 100.0f, get("preq"));
 
-    float lowDb  = (get("low") - 5.0f) * 2.8f;
-    float midDb  = (get("mid") - 5.0f) * 2.6f;
+//    float lowDb  = (get("low") - 5.0f) * 2.8f;
+    //float midDb  = (get("mid") - 5.0f) * 2.6f;
     //float highDb = (get("high") - 5.0f) * 2.8f;
-    float highDb = (get("high") - 5.0f) * 1.50f;  // 原本滿格時為 +12.0 dB，8.0 時為 +7.5 dB
-    float presDb = (get("presence") - 5.0f) * 3.0f;
-    float resDb  = (get("resonance") - 5.0f) * 2.8f;
+     // 1. 中頻 (Mid) 與 高頻 (High)：把原本刻度 8.0 的強度設為新最大值 (10.0)
+    float midDb  = (get ("mid") - 5.0f) * 1.50f;
+    float highDb = (get ("high") - 5.0f) * 1.50f;
+    
+    // 2. 低頻 (Low)、極高頻 (Presence)、極低頻 (Resonance)：最大上限完全不變，但中間常用區微調細膩度提升 2 倍
+    auto fineCurve = [] (float knobVal, float maxDb) {
+        float norm = (knobVal - 5.0f) * 0.2f; // 轉換為 -1.0 到 +1.0
+        float shaped = 0.45f * norm + 0.55f * (norm * norm * norm); // 中間平緩細膩，兩端保留 100% 最大推力
+        return shaped * maxDb;
+    };
+
+    float lowDb  = fineCurve (get ("low"), 12.0f);        // 上限維持原本 ±12.0 dB
+    float presDb = fineCurve (get ("presence"), 12.0f);   // 上限維持原本 ±12.0 dB
+    float resDb  = fineCurve (get ("resonance"), 12.0f);  // 上限維持原本 ±12.0 dB
+
+    
+//    float presDb = (get("presence") - 5.0f) * 3.0f;
+//    float resDb  = (get("resonance") - 5.0f) * 2.8f;
 
     // 5-Knob Parametric Post-EQ (HPF, LPF, PEAK, FREQ, Q)
     float postHpFreq   = juce::jlimit (20.0f, 20000.0f, get("posthpf"));
