@@ -256,7 +256,7 @@ void ThorAudioProcessor::updateFilters()
     if (currentSampleRate <= 0) return;
     double osRate = currentSampleRate * 4.0;
 
-    float b1ToneFreq = 1200.0f + get("boost1tone") * 580.0f;
+    float b1ToneFreq = 1400.0f + get("boost1tone") * 500.0f;
     float b2ToneDb   = (get("boost2tone") - 5.0f) * 4.0f;
     float b3BiteDb   = 3.5f + get("boost3tone") * 1.6f;
     //float b1ToneFreq = 1500.0f + get("boost1tone") * 420.0f;
@@ -291,7 +291,7 @@ void ThorAudioProcessor::updateFilters()
     {
         // TS808 Silicon Diode Clipping EQ (720Hz +13dB Mid Hump)
         b1Hp[c].coefficients  = Coeffs::makeHighPass (currentSampleRate, 175.0f, 0.9f);
-        b1Mid[c].coefficients = Coeffs::makePeakFilter (currentSampleRate, 950.0f, 1.4f, juce::Decibels::decibelsToGain(13.0f));
+        b1Mid[c].coefficients = Coeffs::makePeakFilter (currentSampleRate, 750.0f, 1.4f, juce::Decibels::decibelsToGain(13.0f));
         b1Lp[c].coefficients  = Coeffs::makeLowPass (currentSampleRate, b1ToneFreq, 0.707f);
 
         // Klon Centaur Charge-Pump + Germanium Diode EQ (1.1kHz +12dB Glass Bite)
@@ -301,17 +301,21 @@ void ThorAudioProcessor::updateFilters()
 
         // Fortin Grind / TC Bipolar Transistor Boost (280Hz Tight Cut + 2.4kHz Chainsaw +15dB)
         b3Hp[c].coefficients   = Coeffs::makeHighPass (currentSampleRate, 280.0f, 1.1f);
-        b3High[c].coefficients = Coeffs::makePeakFilter (currentSampleRate, 2200.0f, 1.45f, juce::Decibels::decibelsToGain(b3BiteDb));
+        b3High[c].coefficients = Coeffs::makePeakFilter (currentSampleRate, 2400.0f, 1.45f, juce::Decibels::decibelsToGain(b3BiteDb));
 
         preEqHp[c].coefficients   = Coeffs::makeHighPass (currentSampleRate, preHpFreq, 0.75f);
         preEqLp[c].coefficients   = Coeffs::makeLowPass (currentSampleRate, preLpFreq, 0.707f);
         preEqPeak[c].coefficients = Coeffs::makePeakFilter (currentSampleRate, prePeakFreq, prePeakQ, prePeakGain);
 
-        stage1Hp[c].coefficients = Coeffs::makeHighPass (osRate, 60.0f, 0.707f);
-        stage3Lp[c].coefficients = Coeffs::makeLowPass (osRate, 8500.0f, 0.707f);
+        stage1Hp[c].coefficients = Coeffs::makeHighPass (osRate, 95.0f, 0.80f);
+        stage3Lp[c].coefficients = Coeffs::makeLowPass (osRate, 9200.0f, 0.75f);
 
-        ampLow[c].coefficients       = Coeffs::makeLowShelf (currentSampleRate, 125.0f, 0.75f, juce::Decibels::decibelsToGain(lowDb));
-        ampMid[c].coefficients       = Coeffs::makePeakFilter (currentSampleRate, 6500.0f, 1.0f, juce::Decibels::decibelsToGain(midDb));
+        //stage1Hp[c].coefficients = Coeffs::makeHighPass (osRate, 60.0f, 0.707f);
+        //stage3Lp[c].coefficients = Coeffs::makeLowPass (osRate, 8500.0f, 0.707f);
+
+        //ampLow[c].coefficients       = Coeffs::makeLowShelf (currentSampleRate, 125.0f, 0.75f, juce::Decibels::decibelsToGain(lowDb));
+        ampLow[c].coefficients       = Coeffs::makeLowShelf (currentSampleRate, 125.0f, 1.8f, juce::Decibels::decibelsToGain(lowDb));
+        ampMid[c].coefficients       = Coeffs::makePeakFilter (currentSampleRate, 650.0f, 1.0f, juce::Decibels::decibelsToGain(midDb));
         ampHigh[c].coefficients      = Coeffs::makeHighShelf (currentSampleRate, 2200.0f, 0.75f, juce::Decibels::decibelsToGain(highDb));
         ampPres[c].coefficients      = Coeffs::makeHighShelf (currentSampleRate, 6600.0f, 0.85f, juce::Decibels::decibelsToGain(presDb));
         ampResonance[c].coefficients = Coeffs::makePeakFilter (currentSampleRate, 80.0f, 1.4f, juce::Decibels::decibelsToGain(resDb));
@@ -407,10 +411,16 @@ void ThorAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::M
 
     // Brutal 888 High-Gain Preamp Scaling (5.0 = 12 o'clock already fierce metal, 10.0 = nuclear)
     const float gainNorm = get ("gain") * 0.1f;
-    const float stage1Drive = 1.0f + std::pow (gainNorm, 1.35f) * 48.0f;
-    const float stage2Drive = 1.0f + std::pow (gainNorm, 1.25f) * 24.0f;
-    const float stage3Drive = 1.0f + std::pow (gainNorm, 1.15f) * 14.0f;
-    const float preampMakeup = 0.92f / (1.0f + gainNorm * 0.55f);
+    const float stage1Drive = 1.0f + std::pow (gainNorm, 2.2f) * 78.0f;
+    const float stage2Drive = 1.0f + std::pow (gainNorm, 2.0f) * 46.0f;
+    const float stage3Drive = 1.0f + std::pow (gainNorm, 1.8f) * 32.0f;
+    const float preampMakeup = 0.75f / (1.0f + gainNorm * 0.60f);
+
+    //const float gainNorm = get ("gain") * 0.1f;
+    //const float stage1Drive = 1.0f + std::pow (gainNorm, 1.35f) * 48.0f;
+    //const float stage2Drive = 1.0f + std::pow (gainNorm, 1.25f) * 24.0f;
+    //const float stage3Drive = 1.0f + std::pow (gainNorm, 1.15f) * 14.0f;
+    //const float preampMakeup = 0.92f / (1.0f + gainNorm * 0.55f);
 
     const float masterNorm = get ("master") / 10.0f;
     const float powerAmpDrive = 0.8f + masterNorm * 2.5f;
@@ -500,26 +510,55 @@ void ThorAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::M
         for (int n = 0; n < osSamples; ++n)
         {
             float s = x[n] * stage1Drive;
-            s = (s >= 0.0f) ? std::tanh (s * 1.15f) : std::tanh (s * 0.85f);
+            s = (s >= 0.0f) ? std::tanh (s * 1.30f) : std::tanh (s * 0.80f);
+            //s = (s >= 0.0f) ? std::tanh (s * 1.15f) : std::tanh (s * 0.85f);
             s = stage1Hp[c].processSample (s) * stage2Drive;
-            s = (2.0f / juce::MathConstants<float>::pi) * std::atan (s * 1.65f);
+            s = (2.0f / juce::MathConstants<float>::pi) * std::atan (s * 1.95f);
+            //s = (2.0f / juce::MathConstants<float>::pi) * std::atan (s * 1.65f);
             s *= stage3Drive;
-            float hardClipped = juce::jlimit (-0.95f, 0.95f, s * 1.5f);
-            s = 0.65f * hardClipped + 0.35f * std::tanh (s * 1.7f);
-            s = stage3Lp[c].processSample (std::tanh (s * 1.35f)) * preampMakeup;
+            float hardClipped = juce::jlimit (-0.88f, 0.88f, s * 1.75f);
+            //float hardClipped = juce::jlimit (-0.95f, 0.95f, s * 1.5f);
+            s = 0.80f * hardClipped + 0.20f * std::tanh (s * 2.0f);
+            //s = 0.65f * hardClipped + 0.35f * std::tanh (s * 1.7f);
+            s = stage3Lp[c].processSample (std::tanh (s * 1.45f)) * preampMakeup;
+            //s = stage3Lp[c].processSample (std::tanh (s * 1.35f)) * preampMakeup;
             x[n] = s;
         }
     }
     oversampler->processSamplesDown (baseBlock);
 
-    // 5. Tone Stack & Power Amp Saturation
+        // 5. Tone Stack & Tube Power Amp (Push-Pull Saturation + Dynamic Sag + Transformer Punch)
+    const float sagAtt = std::exp (-1.0f / (float) (currentSampleRate * 0.002));
+    const float sagRel = std::exp (-1.0f / (float) (currentSampleRate * 0.035));
+    const float sagAmount = masterNorm * 0.35f;
+
     for (int c = 0; c < juce::jmin (2, channels); ++c)
     {
         auto* x = buffer.getWritePointer (c);
+        float sagEnv = 0.0f;
+        float prevS = 0.0f;
+
         for (int n = 0; n < numSamples; ++n)
         {
             float s = ampPres[c].processSample (ampHigh[c].processSample (ampMid[c].processSample (ampLow[c].processSample (x[n]))));
-            s = ampResonance[c].processSample (std::tanh (s * powerAmpDrive) * masterNorm * powerAmpCompensate * 1.55f);
+
+            // 1. 動態電源下垂（大力刷弦時微幅壓縮並迅速回彈）
+            float level = std::abs (s);
+            sagEnv = (level > sagEnv) ? (sagAtt * sagEnv + (1.0f - sagAtt) * level)
+                                      : (sagRel * sagEnv + (1.0f - sagRel) * level);
+            float sagCompression = 1.0f / (1.0f + sagEnv * sagAmount);
+
+            // 2. 推挽式不對稱真空管飽和（保留原本的 masterNorm 音量曲線）
+            float driven = s * powerAmpDrive * sagCompression;
+            float asymBias = 0.06f * masterNorm;
+            float tubeOut = std::tanh (driven + asymBias) - std::tanh (asymBias);
+
+            // 3. 輸出變壓器低頻磁滯互動
+            float transformerLow = 0.85f * prevS + 0.15f * tubeOut;
+            prevS = transformerLow;
+            tubeOut += transformerLow * (0.14f * masterNorm);
+
+            s = ampResonance[c].processSample (tubeOut * masterNorm * powerAmpCompensate * 1.55f);
 
             if (cabOn && !useConvolution)
                 s = micFilter[c].processSample (cabLp[c].processSample (cabDip[c].processSample (cabRes[c].processSample (cabHp[c].processSample (s)))));
@@ -528,6 +567,25 @@ void ThorAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::M
         }
     }
 
+
+   //   oversampler->processSamplesDown (baseBlock);
+
+    // 5. Tone Stack & Power Amp Saturation
+   // for (int c = 0; c < juce::jmin (2, channels); ++c)
+   // {
+  //      auto* x = buffer.getWritePointer (c);
+      //  for (int n = 0; n < numSamples; ++n)
+       // {
+      //      float s = ampPres[c].processSample (ampHigh[c].processSample (ampMid[c].processSample (ampLow[c].processSample (x[n]))));
+    //        s = ampResonance[c].processSample (std::tanh (s * powerAmpDrive) * masterNorm * powerAmpCompensate * 1.55f);
+
+  //          if (cabOn && !useConvolution)
+//                s = micFilter[c].processSample (cabLp[c].processSample (cabDip[c].processSample (cabRes[c].processSample (cabHp[c].processSample (s)))));
+//
+    //        x[n] = s;
+    //    }
+    //}
+
     if (useConvolution)
     {
         juce::dsp::AudioBlock<float> block (buffer);
@@ -535,12 +593,12 @@ void ThorAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::M
         if (cabIdx == 0) defaultConvolution.process (context);
         else customConvolution.process (context);
 
-        for (int c = 0; c < juce::jmin (2, channels); ++c)
-        {
-            auto* x = buffer.getWritePointer (c);
-            for (int n = 0; n < numSamples; ++n)
-                x[n] = micFilter[c].processSample (x[n]);
-        }
+     //   for (int c = 0; c < juce::jmin (2, channels); ++c)
+     //   {
+     //       auto* x = buffer.getWritePointer (c);
+     //       for (int n = 0; n < numSamples; ++n)
+      //          x[n] = micFilter[c].processSample (x[n]);
+      //  }
     }
 
     // 6. Parametric Post-EQ (HPF -> LPF -> Peak) -> Clean Output Gain -> Brickwall Limiter
