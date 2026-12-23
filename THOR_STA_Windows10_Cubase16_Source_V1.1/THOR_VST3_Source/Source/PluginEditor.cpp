@@ -182,12 +182,12 @@ ThorAudioProcessorEditor::ThorAudioProcessorEditor (ThorAudioProcessor& p)
         btn->setColour (juce::TextButton::textColourOffId, juce::Colour (0xff43d7ff));
         addAndMakeVisible (btn);
     }
-    prevCabBtn.onClick = [this]
+        prevCabBtn.onClick = [this]
     {
         if (auto* p = processor.parameters.getParameter ("cabmodel"))
         {
             int cur = juce::roundToInt (p->convertFrom0to1 (p->getValue()));
-            p->setValueNotifyingHost (p->convertTo0to1 ((float) ((cur + 3) % 4)));
+            p->setValueNotifyingHost (p->convertTo0to1 ((float) (1 - cur)));
         }
     };
     nextCabBtn.onClick = [this]
@@ -195,9 +195,10 @@ ThorAudioProcessorEditor::ThorAudioProcessorEditor (ThorAudioProcessor& p)
         if (auto* p = processor.parameters.getParameter ("cabmodel"))
         {
             int cur = juce::roundToInt (p->convertFrom0to1 (p->getValue()));
-            p->setValueNotifyingHost (p->convertTo0to1 ((float) ((cur + 1) % 4)));
+            p->setValueNotifyingHost (p->convertTo0to1 ((float) (1 - cur)));
         }
     };
+
     loadIrBtn.onClick = [this]
     {
         using FC = juce::FileChooser;
