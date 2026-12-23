@@ -35,17 +35,17 @@ ThorAudioProcessor::APVTS::ParameterLayout ThorAudioProcessor::createParameterLa
     // 02 Boost Pedals (Right Module: Green Scream, Golden Drive, Iron Boost)
     l.add(pBool("boost1on", "Green Scream On", false));
     l.add(pFloat("boost1drive", "Green Scream Drive", 0.0f, 15.0f, 1.0f));
-    l.add(pFloat("boost1tone", "Green Scream Tone", 0.0f, 15.0f, 7.5f));
+    l.add(pFloat("boost1tone", "Green Scream Tone", 0.0f, 10.0f, 5.0f));
     l.add(pFloat("boost1level", "Green Scream Level", 0.0f, 15.0f, 7.5f));
 
     l.add(pBool("boost2on", "Golden Drive On", false));
     l.add(pFloat("boost2drive", "Golden Drive Drive", 0.0f, 15.0f, 1.0f));
-    l.add(pFloat("boost2tone", "Golden Drive Tone", 0.0f, 15.0f, 7.5f));
+    l.add(pFloat("boost2tone", "Golden Drive Tone", 0.0f, 10.0f, 5.0f));
     l.add(pFloat("boost2level", "Golden Drive Level", 0.0f, 15.0f, 7.5f));
 
     l.add(pBool("boost3on", "Iron Boost On", false));
     l.add(pFloat("boost3drive", "Iron Boost Drive", 0.0f, 15.0f, 1.0f));
-    l.add(pFloat("boost3tone", "Iron Boost Tone", 0.0f, 15.0f, 7.5f));
+    l.add(pFloat("boost3tone", "Iron Boost Tone", 0.0f, 10.0f, 5.0f));
     l.add(pFloat("boost3level", "Iron Boost Level", 0.0f, 15.0f, 7.5f));
 
     // 03 Parametric Pre-EQ (7 Knobs: HPF, LPF, PEAK, FREQ, Q, MIX, LEVEL)
@@ -58,18 +58,18 @@ ThorAudioProcessor::APVTS::ParameterLayout ThorAudioProcessor::createParameterLa
     l.add(pFloat("prevol", "Pre-EQ Level", -60.0f, 60.0f, 0.0f, " dB"));
 
     // 04 888 Amplifier (7 Knobs: GAIN, LOW, MID, HIGH, PRESENCE, RESONANCE, MASTER)
-    l.add(pFloat("gain", "Amp Gain", 0.0f, 15.0f, 7.5f));
+    l.add(pFloat("gain", "Amp Gain", 0.0f, 10.0f, 5.0f));
     l.add(pFloat("low", "Low", 0.0f, 10.0f, 5.0f));
     l.add(pFloat("mid", "Mid", 0.0f, 10.0f, 5.0f));
     l.add(pFloat("high", "High", 0.0f, 10.0f, 5.0f));
     l.add(pFloat("presence", "Presence", 0.0f, 10.0f, 5.0f));
     l.add(pFloat("resonance", "Power Amp Resonance", 0.0f, 10.0f, 5.0f));
-    l.add(pFloat("master", "Power Amp Master", 0.0f, 15.0f, 7.5f));
+    l.add(pFloat("master", "Power Amp Master", 0.0f, 10.0f, 5.0f));
 
     // 05 Cabinet / IR + Parametric Post-EQ (5 Knobs: HPF, LPF, PEAK, FREQ, Q)
     l.add(pBool("cab", "Cabinet On", true));
     l.add(std::make_unique<juce::AudioParameterChoice>(juce::ParameterID{"cabmodel", 1}, "Cabinet Model",
-        juce::StringArray{"5150_MesaV30.wav", "THOR_1960_G12T75.wav", "STA_Fatboy_2x12.wav", "Custom External IR"}, 0));
+        juce::StringArray { "5150_MesaV30.wav", "Custom External IR" }, 0));
     l.add(pFloat("posthpf", "Post-EQ HPF", 20.0f, 20000.0f, 75.0f, " Hz", 75.0f));
     l.add(pFloat("postlpf", "Post-EQ LPF", 20.0f, 20000.0f, 9500.0f, " Hz", 9500.0f));
     l.add(pFloat("postpeak", "Post-EQ Peak", -30.0f, 30.0f, 0.0f, " dB"));
@@ -118,16 +118,15 @@ void ThorAudioProcessor::loadCustomIR (const juce::File& file)
         customIRName = file.getFileName();
         customIRPath = file.getFullPathName();
         if (auto* param = parameters.getParameter ("cabmodel"))
-            param->setValueNotifyingHost (param->convertTo0to1 (3.0f));
+            param->setValueNotifyingHost (param->convertTo0to1 (1.0f));
     }
 }
 
 juce::String ThorAudioProcessor::getCurrentCabName() const
 {
-    int idx = (int) get ("cabmodel");
-    if (idx == 3) return hasCustomIR ? customIRName : "Click [IR] to Load WAV";
-    const char* names[] = { "5150_MesaV30.wav", "THOR_1960_G12T75.wav", "STA_Fatboy_2x12.wav", "" };
-    return names[juce::jlimit (0, 2, idx)];
+       int idx = (int) get ("cabmodel");
+    if (idx == 1) return hasCustomIR ? customIRName : "Click [IR] to Load WAV";
+    return "STA Secret Cabinet";
 }
 
 juce::StringArray ThorAudioProcessor::getFactoryPresetNames() const
@@ -428,7 +427,7 @@ void ThorAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::M
 
     const bool cabOn = get ("cab") > 0.5f;
     const int cabIdx = (int) get ("cabmodel");
-    const bool useConvolution = cabOn && (cabIdx == 0 || (cabIdx == 3 && hasCustomIR));
+    const bool useConvolution = cabOn && (cabIdx == 0 || (cabIdx == 1 && hasCustomIR));
 
     float maxGrDb = 0.0f;
     bool anyGateOpen = false;
