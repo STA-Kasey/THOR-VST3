@@ -16,7 +16,7 @@ ThorAudioProcessor::APVTS::ParameterLayout ThorAudioProcessor::createParameterLa
     APVTS::ParameterLayout l;
     // All knobs default to exact 12 o'clock (50% normalized position)
     l.add(pFloat("input", "Input", -60.0f, 60.0f, 0.0f, " dB"));
-    l.add(pFloat("output", "Output (Clean)", -6.0f, 6.0f, 0.0f, " dB"));
+    l.add(pFloat("output", "Output (Clean)", -12.0f, 12.0f, 0.0f, " dB"));
     l.add(pBool("gateon", "Noise Gate On", false));
     l.add (pFloat ("gatethresh", "Gate Threshold", -90.0f, 0.0f, -60.0f, " dB"));
     l.add (pFloat ("limceil",    "Limiter Ceiling", -6.0f, 0.0f, -0.1f, " dB"));
@@ -259,7 +259,10 @@ void ThorAudioProcessor::updateFilters()
      // 1. Tone 範圍設定：三顆各自的變動中心完全錯開
     float b1ToneFreq = 1100.0f + get("boost1tone") * 650.0f;         // 1,100 Hz ~ 7,600 Hz
     float b2ToneDb   = (get("boost2tone") - 5.0f) * 2.4f;            // -12.0 dB ~ +12.0 dB
-    float b3BiteDb   = 3.0f + get("boost3tone") * 1.3f;              // +3.0 dB ~ +16.0 dB（亮感與撕裂度明顯 > Boost 2）
+    // 1. Boost 3 Tone 範圍：取中間平衡值（+2.0 dB ~ +12.5 dB），保留明亮度（仍大於 Boost 2）但消除過量尖刺
+    float b3BiteDb = 2.0f + get("boost3tone") * 1.05f;
+    
+    //float b3BiteDb   = 3.0f + get("boost3tone") * 1.3f;              // +3.0 dB ~ +16.0 dB（亮感與撕裂度明顯 > Boost 2）
 
     
         // 1. Tone 範圍設定：Boost 1 寬頻暗亮變化，Boost 2 清脆亮感，Boost 3 更強烈的銳利亮感 (3 > 2)
@@ -342,9 +345,12 @@ void ThorAudioProcessor::updateFilters()
     b2Mid[c].coefficients  = Coeffs::makePeakFilter (currentSampleRate, 1650.0f, 1.15f, juce::Decibels::decibelsToGain(6.5f));
     b2Tone[c].coefficients = Coeffs::makeHighShelf (currentSampleRate, 2600.0f, 0.707f, juce::Decibels::decibelsToGain(b2ToneDb));
 
+        // 2. Boost 3 濾波器：低切收回至 245Hz（保留琴身共鳴不乾扁），高頻中心降回 2700Hz 並放寬 Q 值（消除嘎嘎聲）
+    b3Hp[c].coefficients   = Coeffs::makeHighPass (currentSampleRate, 245.0f, 0.90f);
+    b3High[c].coefficients = Coeffs::makePeakFilter (currentSampleRate, 2700.0f, 0.95f, juce::Decibels::decibelsToGain(b3BiteDb));
     // 4. Boost 3【極限降弦手術刀 / Fortin 33】：激進 290Hz 低切 + 3200Hz 鋼弦金屬撕裂咬合
-    b3Hp[c].coefficients   = Coeffs::makeHighPass (currentSampleRate, 290.0f, 1.00f);
-    b3High[c].coefficients = Coeffs::makePeakFilter (currentSampleRate, 3200.0f, 1.10f, juce::Decibels::decibelsToGain(b3BiteDb));
+//    b3Hp[c].coefficients   = Coeffs::makeHighPass (currentSampleRate, 290.0f, 1.00f);
+//    b3High[c].coefficients = Coeffs::makePeakFilter (currentSampleRate, 3200.0f, 1.10f, juce::Decibels::decibelsToGain(b3BiteDb));
         
         // 2. 現代化 OD808X / Precision Drive 曲線：低切 195Hz、中頻上移至 950Hz 並降低凸起消除鼻音
   ///      b1Hp[c].coefficients  = Coeffs::makeHighPass (currentSampleRate, 195.0f, 0.85f);
