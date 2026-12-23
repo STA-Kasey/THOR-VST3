@@ -31,7 +31,7 @@ jobs:
       - name: Upload Windows VST3
         uses: actions/upload-artifact@v4
         with:
-          name: THOR-VST3-Windows-x64
+          name: STA-24K-AMP-VST3-Windows-x64
           path: build/THOR_artefacts/Release/VST3/
 
   build-macos:
@@ -58,5 +58,5 @@ jobs:
       - name: Upload macOS VST3
         uses: actions/upload-artifact@v4
         with:
-          name: THOR-VST3-macOS-Universal
+          name: STA-24K-AMP-VST3-macOS-Universal
           path: build/THOR_artefacts/Release/VST3/
