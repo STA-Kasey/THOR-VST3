@@ -180,13 +180,14 @@ void ThorAudioProcessor::loadFactoryPreset (int index)
         setP ("gain", 7.5f); setP ("low", 6.0f); setP ("mid", 8.2f); setP ("high", 6.8f);
         setP ("presence", 6.5f); setP ("resonance", 6.0f); setP ("master", 8.0f);
     }
-    else if (currentPresetIndex == 4) // Crystal Clean
+       else if (currentPresetIndex == 4) // Crystal Clean
     {
         setP ("compon", 1.0f); setP ("compthreshold", -26.0f); setP ("compratio", 3.0f); setP ("compmix", 50.0f);
         setP ("prehpf", 60.0f); setP ("prebandgain", 0.0f); setP ("prevol", -6.0f);
         setP ("gain", 0.5f); setP ("low", 5.5f); setP ("mid", 6.0f); setP ("high", 7.2f);
-        setP ("presence", 7.5f); setP ("resonance", 5.0f); setP ("master", 8.2f); setP ("cabmodel", 1.0f);
+        setP ("presence", 7.5f); setP ("resonance", 5.0f); setP ("master", 8.2f);
     }
+
     else if (currentPresetIndex == 5) // Raw Amp (Cab Off)
     {
         setP ("cab", 0.0f);
