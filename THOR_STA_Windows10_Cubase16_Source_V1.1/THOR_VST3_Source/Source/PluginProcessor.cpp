@@ -355,8 +355,14 @@ void ThorAudioProcessor::updateFilters()
         // 2. 音箱 EQ：切空 420Hz 盒子泥濘感，強化 2.6kHz 粗暴高頻咬合
         ampLow[c].coefficients       = Coeffs::makeLowShelf (currentSampleRate, 95.0f, 1.4f, juce::Decibels::decibelsToGain(lowDb));
         ampMid[c].coefficients       = Coeffs::makePeakFilter (currentSampleRate, 420.0f, 1.25f, juce::Decibels::decibelsToGain(midDb));
-        ampHigh[c].coefficients      = Coeffs::makeHighShelf (currentSampleRate, 2600.0f, 0.85f, juce::Decibels::decibelsToGain(highDb));
-        ampPres[c].coefficients      = Coeffs::makeHighShelf (currentSampleRate, 5500.0f, 0.90f, juce::Decibels::decibelsToGain(presDb));
+      // 將 High 改為 2500Hz 寬頻峰值（推高時只強化中高頻咬合，不會把 5kHz 以上超高頻推爆）
+        ampHigh[c].coefficients = Coeffs::makePeakFilter (currentSampleRate, 2500.0f, 0.70f, juce::Decibels::decibelsToGain(highDb));
+
+      // Presence 維持後級負回授高頻棚架，將 Q 值改為平坦的 0.707f 消除 5kHz 尖峰
+        ampPres[c].coefficients = Coeffs::makeHighShelf (currentSampleRate, 5500.0f, 0.707f, juce::Decibels::decibelsToGain(presDb));
+
+        //     ampHigh[c].coefficients      = Coeffs::makeHighShelf (currentSampleRate, 2600.0f, 0.85f, juce::Decibels::decibelsToGain(highDb));
+  //      ampPres[c].coefficients      = Coeffs::makeHighShelf (currentSampleRate, 5500.0f, 0.90f, juce::Decibels::decibelsToGain(presDb));
 
     //    stage1Hp[c].coefficients = Coeffs::makeHighPass (osRate, 95.0f, 0.80f);
     //    stage3Lp[c].coefficients = Coeffs::makeLowPass (osRate, 9200.0f, 0.75f);
