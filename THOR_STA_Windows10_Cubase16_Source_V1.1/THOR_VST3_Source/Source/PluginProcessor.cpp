@@ -344,13 +344,13 @@ void ThorAudioProcessor::updateFilters()
 
         
         // Boost 2: Klon Centaur Charge-Pump（2200Hz 玻璃光澤亮感，溫潤清脆）
-        b2Hp[c].coefficients   = Coeffs::makeHighPass (currentSampleRate, 125.0f, 0.8f);
-        b2Mid[c].coefficients  = Coeffs::makePeakFilter (currentSampleRate, 1150.0f, 1.2f, juce::Decibels::decibelsToGain(8.0f));
-        b2Tone[c].coefficients = Coeffs::makeHighShelf (currentSampleRate, 2200.0f, 0.80f, juce::Decibels::decibelsToGain(b2ToneDb));
+ //       b2Hp[c].coefficients   = Coeffs::makeHighPass (currentSampleRate, 125.0f, 0.8f);
+ //       b2Mid[c].coefficients  = Coeffs::makePeakFilter (currentSampleRate, 1150.0f, 1.2f, juce::Decibels::decibelsToGain(8.0f));
+ //       b2Tone[c].coefficients = Coeffs::makeHighShelf (currentSampleRate, 2200.0f, 0.80f, juce::Decibels::decibelsToGain(b2ToneDb));
 
         // Boost 3: Fortin Grind / TC Bipolar（2800Hz 高頻切弦亮感，亮度與侵略性明顯高於 Boost 2）
-        b3Hp[c].coefficients   = Coeffs::makeHighPass (currentSampleRate, 230.0f, 1.1f);
-        b3High[c].coefficients = Coeffs::makePeakFilter (currentSampleRate, 2850.0f, 1.10f, juce::Decibels::decibelsToGain(b3BiteDb));
+ //       b3Hp[c].coefficients   = Coeffs::makeHighPass (currentSampleRate, 230.0f, 1.1f);
+ //       b3High[c].coefficients = Coeffs::makePeakFilter (currentSampleRate, 2850.0f, 1.10f, juce::Decibels::decibelsToGain(b3BiteDb));
 
         
         // TS808 Silicon Diode Clipping EQ
