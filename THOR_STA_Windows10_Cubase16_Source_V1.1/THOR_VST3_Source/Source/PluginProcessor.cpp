@@ -375,8 +375,12 @@ void ThorAudioProcessor::updateFilters()
         ampLow[c].coefficients = Coeffs::makePeakFilter (currentSampleRate, 100.0f, 1.0f, juce::Decibels::decibelsToGain(lowDb));
       //  ampLow[c].coefficients       = Coeffs::makeLowShelf (currentSampleRate, 95.0f, 1.4f, juce::Decibels::decibelsToGain(lowDb));
       //  ampMid[c].coefficients       = Coeffs::makePeakFilter (currentSampleRate, 420.0f, 1.25f, juce::Decibels::decibelsToGain(midDb));
-        ampMid[c].coefficients = Coeffs::makePeakFilter (currentSampleRate, 420.0f, 1.55f, juce::Decibels::decibelsToGain(midDb));
-      // 將 High 改為 2500Hz 寬頻峰值（推高時只強化中高頻咬合，不會把 5kHz 以上超高頻推爆）
+     //   ampMid[c].coefficients = Coeffs::makePeakFilter (currentSampleRate, 420.0f, 1.55f, juce::Decibels::decibelsToGain(midDb));
+          // 中頻不對稱動態 Q 值：推的時候寬廣飽滿 (1.35f)，砍的時候精準收緊泥濘 (1.75f)
+    float midQ = (midDb >= 0.0f) ? 1.35f : 1.75f;
+    ampMid[c].coefficients = Coeffs::makePeakFilter (currentSampleRate, 420.0f, midQ, juce::Decibels::decibelsToGain(midDb));
+
+        // 將 High 改為 2500Hz 寬頻峰值（推高時只強化中高頻咬合，不會把 5kHz 以上超高頻推爆）
         ampHigh[c].coefficients = Coeffs::makePeakFilter (currentSampleRate, 2500.0f, 0.70f, juce::Decibels::decibelsToGain(highDb));
 
       // Presence 維持後級負回授高頻棚架，將 Q 值改為平坦的 0.707f 消除 5kHz 尖峰
