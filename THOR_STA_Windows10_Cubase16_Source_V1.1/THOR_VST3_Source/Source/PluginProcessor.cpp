@@ -259,7 +259,7 @@ void ThorAudioProcessor::updateFilters()
         // 1. Tone 範圍設定：Boost 1 寬頻暗亮變化，Boost 2 清脆亮感，Boost 3 更強烈的銳利亮感 (3 > 2)
     float b1ToneFreq = 550.0f + get("boost1tone") * 465.0f;          // 550 Hz ~ 5,200 Hz
     float b2ToneDb   = (get("boost2tone") - 5.0f) * 2.1f;            // -10.5 dB ~ +10.5 dB（中點 0dB，往右清脆透亮）
-    float b3BiteDb   = 1.5f + get("boost3tone") * 1.4f;              // +1.5 dB ~ +15.5 dB（整體亮感與推力明顯大於 Boost 2）
+    float b3BiteDb   = 1.5f + get("boost3tone") * 1.0f;              // +1.5 dB ~ +15.5 dB（整體亮感與推力明顯大於 Boost 2）
 
     
     // 1. Tone 範圍重新調校（Boost 1 跨度加大，Boost 2 & 3 消除尖刺感）
@@ -312,7 +312,7 @@ void ThorAudioProcessor::updateFilters()
         b2Tone[c].coefficients = Coeffs::makeHighShelf (currentSampleRate, 2200.0f, 0.80f, juce::Decibels::decibelsToGain(b2ToneDb));
 
         // Boost 3: Fortin Grind / TC Bipolar（2850Hz 高頻切弦亮感，亮度與侵略性明顯高於 Boost 2）
-        b3Hp[c].coefficients   = Coeffs::makeHighPass (currentSampleRate, 280.0f, 1.1f);
+        b3Hp[c].coefficients   = Coeffs::makeHighPass (currentSampleRate, 230.0f, 1.1f);
         b3High[c].coefficients = Coeffs::makePeakFilter (currentSampleRate, 2850.0f, 1.10f, juce::Decibels::decibelsToGain(b3BiteDb));
 
         
