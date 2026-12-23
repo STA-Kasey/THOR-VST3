@@ -257,7 +257,9 @@ void ThorAudioProcessor::updateFilters()
     double osRate = currentSampleRate * 4.0;
 
         // 1. Tone 範圍設定：Boost 1 寬頻暗亮變化，Boost 2 清脆亮感，Boost 3 更強烈的銳利亮感 (3 > 2)
-    float b1ToneFreq = 550.0f + get("boost1tone") * 465.0f;          // 550 Hz ~ 5,200 Hz
+        // 1. 提高 Tone 最低與最高截止頻率，避免低頻悶糊、讓高頻解析度完全釋放
+    float b1ToneFreq = 1200.0f + get("boost1tone") * 680.0f;         // 1,200 Hz ~ 8,000 Hz（通透不悶）
+ //   float b1ToneFreq = 550.0f + get("boost1tone") * 465.0f;          // 550 Hz ~ 5,200 Hz
     float b2ToneDb   = (get("boost2tone") - 5.0f) * 2.1f;            // -10.5 dB ~ +10.5 dB（中點 0dB，往右清脆透亮）
     float b3BiteDb   = 1.5f + get("boost3tone") * 1.0f;              // +1.5 dB ~ +15.5 dB（整體亮感與推力明顯大於 Boost 2）
 
@@ -320,9 +322,13 @@ void ThorAudioProcessor::updateFilters()
     {
 
                 // Boost 1: TS808 Silicon Diode Clipping EQ
-        b1Hp[c].coefficients  = Coeffs::makeHighPass (currentSampleRate, 175.0f, 0.9f);
-        b1Mid[c].coefficients = Coeffs::makePeakFilter (currentSampleRate, 780.0f, 1.3f, juce::Decibels::decibelsToGain(10.0f));
-        b1Lp[c].coefficients  = Coeffs::makeLowPass (currentSampleRate, b1ToneFreq, 0.85f);
+        // 2. 現代化 OD808X / Precision Drive 曲線：低切 195Hz、中頻上移至 950Hz 並降低凸起消除鼻音
+        b1Hp[c].coefficients  = Coeffs::makeHighPass (currentSampleRate, 195.0f, 0.85f);
+        b1Mid[c].coefficients = Coeffs::makePeakFilter (currentSampleRate, 950.0f, 1.05f, juce::Decibels::decibelsToGain(5.5f));
+        b1Lp[c].coefficients  = Coeffs::makeLowPass (currentSampleRate, b1ToneFreq, 0.707f);
+   //     b1Hp[c].coefficients  = Coeffs::makeHighPass (currentSampleRate, 175.0f, 0.9f);
+   //     b1Mid[c].coefficients = Coeffs::makePeakFilter (currentSampleRate, 780.0f, 1.3f, juce::Decibels::decibelsToGain(10.0f));
+   //     b1Lp[c].coefficients  = Coeffs::makeLowPass (currentSampleRate, b1ToneFreq, 0.85f);
 
         // Boost 2: Klon Centaur Charge-Pump（2200Hz 玻璃光澤亮感，溫潤清脆）
         b2Hp[c].coefficients   = Coeffs::makeHighPass (currentSampleRate, 125.0f, 0.8f);
